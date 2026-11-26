@@ -39,6 +39,13 @@ const (
 	OpenWrapAmp          = "/amp"
 )
 
+func (m OpenWrap) recordEntrypointPhase(endpoint, phase string, start time.Time) {
+	if m.metricEngine == nil {
+		return
+	}
+	m.metricEngine.RecordEntrypointPhaseDuration(endpoint, phase, time.Since(start))
+}
+
 func (m OpenWrap) handleEntrypointHook(
 	_ context.Context,
 	miCtx hookstage.ModuleInvocationContext,
@@ -82,6 +89,7 @@ func (m OpenWrap) handleEntrypointHook(
 	originalRequestBody := payload.Body
 
 	if endpoint == models.EndpointAppLovinMax {
+		phaseStart := time.Now()
 		rCtx.MetricsEngine = m.metricEngine
 		// updating body locally to access updated fields from signal
 		payload.Body = updateAppLovinMaxRequest(payload.Body, &rCtx)
@@ -89,9 +97,11 @@ func (m OpenWrap) handleEntrypointHook(
 			ep.Body = payload.Body
 			return ep, nil
 		}, hookstage.MutationUpdate, "update-max-app-lovin-request")
+		m.recordEntrypointPhase(endpoint, models.EntrypointPhaseSDKMerge, phaseStart)
 	}
 
 	if endpoint == models.EndpointGoogleSDK {
+		phaseStart := time.Now()
 		rCtx.MetricsEngine = m.metricEngine
 		// Update fields from signal
 		payload.Body = googlesdk.ModifyRequestWithGoogleSDKParams(payload.Body, &rCtx, m.features)
@@ -99,9 +109,11 @@ func (m OpenWrap) handleEntrypointHook(
 			ep.Body = payload.Body
 			return ep, nil
 		}, hookstage.MutationUpdate, "update-google-sdk-request")
+		m.recordEntrypointPhase(endpoint, models.EntrypointPhaseSDKMerge, phaseStart)
 	}
 
 	if endpoint == models.EndpointUnityLevelPlay {
+		phaseStart := time.Now()
 		rCtx.MetricsEngine = m.metricEngine
 		// Update fields from signal
 		ulp := unitylevelplay.NewLevelPlay(m.metricEngine)
@@ -110,9 +122,11 @@ func (m OpenWrap) handleEntrypointHook(
 			ep.Body = payload.Body
 			return ep, nil
 		}, hookstage.MutationUpdate, "update-unity-level-play-request")
+		m.recordEntrypointPhase(endpoint, models.EntrypointPhaseSDKMerge, phaseStart)
 	}
 
 	if endpoint == models.EndpointCloudX {
+		phaseStart := time.Now()
 		rCtx.MetricsEngine = m.metricEngine
 		// Update fields from signal
 		cx := cloudx.NewCloudX(m.metricEngine)
@@ -121,6 +135,7 @@ func (m OpenWrap) handleEntrypointHook(
 			ep.Body = payload.Body
 			return ep, nil
 		}, hookstage.MutationUpdate, "update-cloudx-request")
+		m.recordEntrypointPhase(endpoint, models.EntrypointPhaseSDKMerge, phaseStart)
 	}
 
 	// Publisher id from raw body after any SDK merge (e.g. Google SDK injects app.publisher.id from signal).
@@ -135,7 +150,9 @@ func (m OpenWrap) handleEntrypointHook(
 	if endpoint == models.EndpointAPS {
 		var errAps error
 		var nbrCode openrtb3.NoBidReason
+		enrichStart := time.Now()
 		payload.Body, errAps, nbrCode = enrichApsRequest(payload.Body, m.cache, m.metricEngine, pubIdStr)
+		m.recordEntrypointPhase(endpoint, models.EntrypointPhaseAPSEnrich, enrichStart)
 		if errAps != nil {
 			result.Reject = true
 			glog.Errorf("aps_slot_mapping: %v", errAps)
@@ -143,23 +160,46 @@ func (m OpenWrap) handleEntrypointHook(
 			result.Errors = append(result.Errors, errAps.Error())
 			return result, errAps
 		}
+		mergeStart := time.Now()
 		aps := aps.NewAPS(m.metricEngine)
 		payload.Body = aps.ModifyRequestWithAPSParams(payload.Body, &rCtx)
 		result.ChangeSet.AddMutation(func(ep hookstage.EntrypointPayload) (hookstage.EntrypointPayload, error) {
 			ep.Body = payload.Body
 			return ep, nil
 		}, hookstage.MutationUpdate, "update-aps-request")
+		m.recordEntrypointPhase(endpoint, models.EntrypointPhaseSDKMerge, mergeStart)
 	}
 
 	// init default for all modules
 	result.Reject = true
 
-	requestExtWrapper, err = GetRequestWrapper(payload, result, endpoint)
-	if err != nil {
-		result.NbrCode = int(nbr.InvalidRequestWrapperExtension)
-		result.Errors = append(result.Errors, err.Error())
-		return result, err
+	var (
+		requestDebug bool
+		sendBurl     bool
+	)
+	wrapperStart := time.Now()
+	if sdkutils.IsSdkEndpoint(endpoint) {
+		bodyMeta, metaErr := extractEntrypointBodyMeta(payload.Body, endpoint)
+		if metaErr != nil {
+			m.recordEntrypointPhase(endpoint, models.EntrypointPhaseWrapperExtract, wrapperStart)
+			result.NbrCode = int(nbr.InvalidRequestWrapperExtension)
+			result.Errors = append(result.Errors, metaErr.Error())
+			return result, metaErr
+		}
+		requestExtWrapper = bodyMeta.Wrapper
+		requestDebug = bodyMeta.Debug
+		sendBurl = bodyMeta.SendBurl
+	} else {
+		requestExtWrapper, err = GetRequestWrapper(payload, result, endpoint)
+		if err != nil {
+			m.recordEntrypointPhase(endpoint, models.EntrypointPhaseWrapperExtract, wrapperStart)
+			result.NbrCode = int(nbr.InvalidRequestWrapperExtension)
+			result.Errors = append(result.Errors, err.Error())
+			return result, err
+		}
+		requestDebug, _ = jsonparser.GetBoolean(payload.Body, "ext", "prebid", "debug")
 	}
+	m.recordEntrypointPhase(endpoint, models.EntrypointPhaseWrapperExtract, wrapperStart)
 
 	if requestExtWrapper.ProfileId <= 0 {
 		result.NbrCode = int(nbr.InvalidProfileID)
@@ -167,7 +207,7 @@ func (m OpenWrap) handleEntrypointHook(
 		return result, err
 	}
 
-	requestDebug, _ := jsonparser.GetBoolean(payload.Body, "ext", "prebid", "debug")
+	rctxStart := time.Now()
 	// SDK entrypoint handlers above decode signal into rCtx.SignalRequest; preserve it across re-init.
 	signalRequest := rCtx.SignalRequest
 	rCtx = models.RequestCtx{
@@ -206,7 +246,7 @@ func (m OpenWrap) handleEntrypointHook(
 		WakandaDebug: &wakanda.Debug{
 			Config: m.cfg.Wakanda,
 		},
-		SendBurl:                        getSendBurl(payload.Body, endpoint),
+		SendBurl:                        sendBurl,
 		ImpCountingMethodEnabledBidders: make(map[string]struct{}),
 		GoogleSDK:                       models.GoogleSDK{StartTime: time.Now()},
 	}
@@ -257,6 +297,8 @@ func (m OpenWrap) handleEntrypointHook(
 			return ep, nil
 		}, hookstage.MutationUpdate, "update-request-body")
 	}
+
+	m.recordEntrypointPhase(endpoint, models.EntrypointPhaseRctxInit, rctxStart)
 
 	return result, nil
 }

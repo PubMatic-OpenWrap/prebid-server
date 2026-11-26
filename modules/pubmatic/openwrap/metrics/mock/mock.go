@@ -347,6 +347,18 @@ func (mr *MockMetricsEngineMockRecorder) RecordAPSSlotMappingReject(arg0, arg1, 
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecordAPSSlotMappingReject", reflect.TypeOf((*MockMetricsEngine)(nil).RecordAPSSlotMappingReject), arg0, arg1, arg2)
 }
 
+// RecordEntrypointPhaseDuration mocks base method.
+func (m *MockMetricsEngine) RecordEntrypointPhaseDuration(arg0, arg1 string, arg2 time.Duration) {
+	m.ctrl.T.Helper()
+	m.ctrl.Call(m, "RecordEntrypointPhaseDuration", arg0, arg1, arg2)
+}
+
+// RecordEntrypointPhaseDuration indicates an expected call of RecordEntrypointPhaseDuration.
+func (mr *MockMetricsEngineMockRecorder) RecordEntrypointPhaseDuration(arg0, arg1, arg2 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecordEntrypointPhaseDuration", reflect.TypeOf((*MockMetricsEngine)(nil).RecordEntrypointPhaseDuration), arg0, arg1, arg2)
+}
+
 // RecordGetProfileDataTime mocks base method.
 func (m *MockMetricsEngine) RecordGetProfileDataTime(arg0 time.Duration) {
 	m.ctrl.T.Helper()

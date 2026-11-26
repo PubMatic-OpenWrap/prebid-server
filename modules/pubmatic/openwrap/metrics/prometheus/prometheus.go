@@ -113,6 +113,9 @@ type Metrics struct {
 
 	// APS (Amazon Publisher Services) slot → OW mapping
 	apsSlotMappingRejects *prometheus.CounterVec
+
+	// Entrypoint hook phase latency
+	entrypointPhaseDuration *prometheus.HistogramVec
 }
 
 const (
@@ -140,6 +143,7 @@ const (
 	countryLabel       = "country"
 	apsReasonLabel     = "reason"
 	apsSlotUUIDLabel   = "slot_uuid"
+	phaseLabel         = "phase"
 )
 
 var standardTimeBuckets = []float64{0.05, 0.1, 0.3, 0.75, 1}
@@ -453,6 +457,13 @@ func newMetrics(cfg *config.PrometheusMetrics, promRegistry *prometheus.Registry
 		"aps_slot_mapping_rejects",
 		"Count of APS slot UUID mapping rejects.",
 		[]string{pubIDLabel, apsSlotUUIDLabel, apsReasonLabel})
+
+	metrics.entrypointPhaseDuration = newHistogramVec(cfg, promRegistry,
+		"entrypoint_phase_duration",
+		"Entrypoint hook phase duration in seconds.",
+		[]string{endpointLabel, phaseLabel},
+		standardTimeBuckets,
+	)
 
 	newSSHBMetrics(&metrics, cfg, promRegistry)
 
@@ -853,4 +864,11 @@ func (m *Metrics) RecordAPSSlotMappingReject(publisherID, slotUUID, reason strin
 		apsSlotUUIDLabel: slotUUID,
 		apsReasonLabel:   reason,
 	}).Inc()
+}
+
+func (m *Metrics) RecordEntrypointPhaseDuration(endpoint, phase string, duration time.Duration) {
+	m.entrypointPhaseDuration.With(prometheus.Labels{
+		endpointLabel: endpoint,
+		phaseLabel:    phase,
+	}).Observe(duration.Seconds())
 }

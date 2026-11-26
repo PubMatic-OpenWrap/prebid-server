@@ -506,14 +506,20 @@ const (
 	EndpointUnityLevelPlay = "ulevelplay"
 	EndpointCloudX         = "cloudx"
 	EndpointAPS            = "aps"
-	EndpointGeo            = "geo"
-	EndpointInvalid        = "invalid"
-	Openwrap               = "openwrap"
-	ImpTypeBanner          = "banner"
-	ImpTypeVideo           = "video"
-	ImpTypeNative          = "native"
-	ContentTypeSite        = "site"
-	ContentTypeApp         = "app"
+
+	// Entrypoint hook phase labels for RecordEntrypointPhaseDuration.
+	EntrypointPhaseSDKMerge       = "sdk_merge"
+	EntrypointPhaseAPSEnrich      = "aps_enrich"
+	EntrypointPhaseWrapperExtract = "wrapper_extract"
+	EntrypointPhaseRctxInit       = "rctx_init"
+	EndpointGeo                   = "geo"
+	EndpointInvalid               = "invalid"
+	Openwrap                      = "openwrap"
+	ImpTypeBanner                 = "banner"
+	ImpTypeVideo                  = "video"
+	ImpTypeNative                 = "native"
+	ContentTypeSite               = "site"
+	ContentTypeApp                = "app"
 )
 
 const (

@@ -6,10 +6,13 @@ import (
 
 	"github.com/buger/jsonparser"
 	"github.com/golang/glog"
+	jsoniter "github.com/json-iterator/go"
 	"github.com/prebid/openrtb/v20/openrtb2"
 	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models"
 	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/sdk/sdkutils"
 )
+
+var applovinJSON = jsoniter.ConfigCompatibleWithStandardLibrary
 
 func getSignalData(requestBody []byte, rctx models.RequestCtx) *openrtb2.BidRequest {
 	signal, err := jsonparser.GetString(requestBody, "user", "data", "[0]", "segment", "[0]", "signal")
@@ -23,7 +26,7 @@ func getSignalData(requestBody []byte, rctx models.RequestCtx) *openrtb2.BidRequ
 	}
 
 	signalData := &openrtb2.BidRequest{}
-	if err := json.Unmarshal([]byte(signal), signalData); err != nil {
+	if err := applovinJSON.Unmarshal([]byte(signal), signalData); err != nil {
 		rctx.MetricsEngine.RecordSignalDataStatus(getAppPublisherID(requestBody), rctx.ProfileIDStr, models.InvalidSignal)
 		return nil
 	}
@@ -206,7 +209,7 @@ func updateAppLovinMaxRequest(requestBody []byte, rctx *models.RequestCtx) []byt
 	}
 
 	maxRequest := &openrtb2.BidRequest{}
-	if err := json.Unmarshal(requestBody, maxRequest); err != nil {
+	if err := applovinJSON.Unmarshal(requestBody, maxRequest); err != nil {
 		return requestBody
 	}
 
@@ -214,7 +217,7 @@ func updateAppLovinMaxRequest(requestBody []byte, rctx *models.RequestCtx) []byt
 	maxRequest.Imp[0].Native = nil
 
 	addSignalDataInRequest(signalData, maxRequest)
-	if maxRequestbytes, err := json.Marshal(maxRequest); err == nil {
+	if maxRequestbytes, err := applovinJSON.Marshal(maxRequest); err == nil {
 		return maxRequestbytes
 	}
 	return requestBody

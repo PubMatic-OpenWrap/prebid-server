@@ -1,7 +1,6 @@
 package openwrap
 
 import (
-	"encoding/json"
 	"fmt"
 	"strconv"
 	"time"
@@ -83,9 +82,6 @@ func setApsImpExtGpidFromSlotUUIDOnBody(body []byte, slotUUID string) ([]byte, e
 func enrichApsRequest(body []byte, owCache cache.Cache, me metrics.MetricsEngine, publisherID string) ([]byte, error, openrtb3.NoBidReason) {
 	if owCache == nil {
 		return nil, fmt.Errorf("aps: cache not configured"), nbr.InternalError
-	}
-	if !json.Valid(body) {
-		return nil, fmt.Errorf("aps: unmarshal bid request: invalid JSON"), openrtb3.NoBidInvalidRequest
 	}
 	if _, _, _, err := jsonparser.Get(body, "imp", "[0]"); err != nil {
 		return nil, fmt.Errorf("aps: no impressions"), openrtb3.NoBidInvalidRequest
