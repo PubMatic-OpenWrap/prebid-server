@@ -39,6 +39,11 @@ func TestShouldApplyCountryFilter(t *testing.T) {
 			want:     true,
 		},
 		{
+			name:     "EndpointPangle",
+			endpoint: models.EndpointPangle,
+			want:     true,
+		},
+		{
 			name:     "EndpointTradPlus",
 			endpoint: models.EndpointTradPlus,
 			want:     true,
