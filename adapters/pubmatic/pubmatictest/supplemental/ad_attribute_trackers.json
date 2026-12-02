@@ -147,8 +147,7 @@
                     "type": "video",
                     "video": {
                         "duration": 15,
-                        "primary_category": "",
-                        "vasttagid": ""
+                        "primary_category": ""
                     }
                 }
             ]
