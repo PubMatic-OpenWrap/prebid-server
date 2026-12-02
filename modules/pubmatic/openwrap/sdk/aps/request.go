@@ -7,10 +7,10 @@ import (
 	jsoniter "github.com/json-iterator/go"
 	adcom1 "github.com/prebid/openrtb/v20/adcom1"
 	"github.com/prebid/openrtb/v20/openrtb2"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/metrics"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/models"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/sdk/sdkutils"
-	"github.com/prebid/prebid-server/v3/util/ptrutil"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/metrics"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/sdk/sdkutils"
+	"github.com/prebid/prebid-server/v4/util/ptrutil"
 )
 
 const (
@@ -19,9 +19,23 @@ const (
 	apsAdFormatInterstitial = "interstitial"
 	apsAdFormatRewarded     = "rewarded"
 
+	// APS extendedsignal.<adFormat> keys for format-level owsdk.adattributes.
+	apsBannerAdAttributesKey = "banneradattributes"
+	apsVideoAdAttributesKey  = "videoadattributes"
+
+	// Format-level adattributes from extendedsignal apply only for SDK 5.4.0+
+	// (aligned with OWSDKSignalFormatLevelMinSDKVersion in openwrap/adattributes.go).
+	apsFormatLevelAdAttributesMinSDKVersion = "5.4.0"
+
 	apsMrecWidth  int64 = 300
 	apsMrecHeight int64 = 250
+
+	owSdk        = "owsdk"
+	adAttributes = "adattributes"
 )
+
+// Nucleus phase-2 user EDS keys from extendedsignal.<adFormat> → user.ext.eds.*.
+var apsUserEdsKeys = []string{"lastbundle", "lastclick", "lastcpm"}
 
 type apsVideoFields struct {
 	W           *int64
@@ -165,7 +179,7 @@ func (a *Aps) modifyRequestWithSignalData(request *openrtb2.BidRequest, rctx *mo
 	// Request Ext
 	request.Ext, _ = sdkutils.CopyPath(signalRequest.Ext, request.Ext, "wrapper", "clientconfig")
 
-	applyAdFormatModifications(request, adFormat, signalRequest.Ext)
+	applyAdFormatModifications(request, signalRequest, adFormat, signalRequest.Ext)
 
 	// Embedded signal lives in buyeruid; merged device/app/imp/user/source/regs stay—do not forward raw JSON to partners.
 	if request.User != nil {
@@ -412,7 +426,7 @@ func getExtendedSignalForFormat(signalExt []byte, adFormat string) []byte {
 	return extSignal
 }
 
-func applyAdFormatModifications(request *openrtb2.BidRequest, adFormat string, signalExt []byte) {
+func applyAdFormatModifications(request, signal *openrtb2.BidRequest, adFormat string, signalExt []byte) {
 	if len(request.Imp) == 0 || adFormat == "" {
 		return
 	}
@@ -436,18 +450,82 @@ func applyAdFormatModifications(request *openrtb2.BidRequest, adFormat string, s
 		return
 	}
 
-	setUserExtFromExtendedSignal(request, extSignal)
+	setUserExtFromExtendedSignal(request, signal, extSignal)
 	if adFormat != apsAdFormatBanner {
 		setImpExtFromExtendedSignal(request, extSignal, request.Device)
 	}
+	if shouldSetFormatLevelAdAttributesFromExtendedSignal(imp.DisplayManagerVer) {
+		setFormatLevelAdAttributesFromExtendedSignal(imp, extSignal)
+	}
 }
 
-func setUserExtFromExtendedSignal(request *openrtb2.BidRequest, extSignal []byte) {
+// shouldSetFormatLevelAdAttributesFromExtendedSignal is true when displaymanagerver is >= 5.4.0.
+func shouldSetFormatLevelAdAttributesFromExtendedSignal(sdkVersion string) bool {
+	if sdkVersion == "" {
+		return false
+	}
+	return !sdkutils.IsVersionLessThan(sdkVersion, apsFormatLevelAdAttributesMinSDKVersion)
+}
+
+// setFormatLevelAdAttributesFromExtendedSignal maps APS extendedsignal.<adFormat>
+// banneradattributes / videoadattributes onto imp.banner|video.ext.owsdk.adattributes.
+// Caller must gate on SDK >= 5.4.0 via shouldSetFormatLevelAdAttributesFromExtendedSignal.
+func setFormatLevelAdAttributesFromExtendedSignal(imp *openrtb2.Imp, extSignal []byte) {
+	if imp == nil || len(extSignal) == 0 {
+		return
+	}
+
+	if imp.Banner != nil {
+		imp.Banner.Ext = setImpExtFieldFromExtSignal(imp.Banner.Ext, extSignal, apsBannerAdAttributesKey, owSdk, adAttributes)
+	}
+	if imp.Video != nil {
+		imp.Video.Ext = setImpExtFieldFromExtSignal(imp.Video.Ext, extSignal, apsVideoAdAttributesKey, owSdk, adAttributes)
+	}
+}
+
+// setUserExtFromExtendedSignal maps flat user fields onto the auction request and nucleus
+// EDS params onto signal.user.ext.eds (same place other SDK endpoints keep EDS for ResolveEds).
+func setUserExtFromExtendedSignal(request, signal *openrtb2.BidRequest, extSignal []byte) {
 	if request.User == nil {
 		request.User = &openrtb2.User{}
 	}
 
 	request.User.Ext = sdkutils.SetIfKeysExists(extSignal, request.User.Ext, "impdepth", "lastadomain")
+	setSignalUserEdsFromExtendedSignal(signal, extSignal)
+}
+
+// setSignalUserEdsFromExtendedSignal maps extendedsignal.<adFormat> lastbundle/lastclick/lastcpm
+// onto signal.user.ext.eds so ResolveEds (signal-first) picks them up like other endpoints.
+func setSignalUserEdsFromExtendedSignal(signal *openrtb2.BidRequest, extSignal []byte) {
+	if signal == nil {
+		return
+	}
+	if signal.User == nil {
+		signal.User = &openrtb2.User{}
+	}
+	signal.User.Ext = setUserEdsFromExtendedSignal(signal.User.Ext, extSignal)
+}
+
+// setUserEdsFromExtendedSignal merges extendedsignal lastbundle/lastclick/lastcpm into user.ext.eds.
+func setUserEdsFromExtendedSignal(userExt, extSignal []byte) []byte {
+	edsParams := sdkutils.SetIfKeysExists(extSignal, nil, apsUserEdsKeys...)
+	if len(edsParams) == 0 {
+		return userExt
+	}
+
+	if len(userExt) == 0 {
+		userExt = []byte(`{}`)
+	}
+
+	if existing, dataType, _, err := jsonparser.Get(userExt, models.ExtEDSKey); err == nil && dataType == jsonparser.Object {
+		edsParams = sdkutils.SetIfKeysExists(edsParams, existing, apsUserEdsKeys...)
+	}
+
+	updated, err := jsonparser.Set(userExt, edsParams, models.ExtEDSKey)
+	if err != nil {
+		return userExt
+	}
+	return updated
 }
 
 func setImpExtFromExtendedSignal(request *openrtb2.BidRequest, extSignal []byte, device *openrtb2.Device) {

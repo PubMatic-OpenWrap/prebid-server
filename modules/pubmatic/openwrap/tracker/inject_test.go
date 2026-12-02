@@ -5,10 +5,10 @@ import (
 
 	"github.com/golang/mock/gomock"
 	"github.com/prebid/openrtb/v20/openrtb2"
-	mock_metrics "github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/metrics/mock"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/models"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/models/adunitconfig"
-	"github.com/prebid/prebid-server/v3/openrtb_ext"
+	mock_metrics "github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/metrics/mock"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models/adunitconfig"
+	"github.com/prebid/prebid-server/v4/openrtb_ext"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -957,6 +957,53 @@ func TestInjectTrackers(t *testing.T) {
 							},
 						},
 						Seat: string(openrtb_ext.BidderIx),
+					},
+				},
+			},
+			wantErr: false,
+		},
+		{
+			name: "aps_endpoint_banner_sets_imp_ct_mthd_without_om_script_in_adm",
+			args: args{
+				rctx: models.RequestCtx{
+					Endpoint: models.EndpointAPS,
+					Platform: models.PLATFORM_APP,
+					Trackers: map[string]models.OWTracker{
+						"12345": {
+							BidType:     models.Banner,
+							TrackerURL:  `Tracking URL`,
+							IsOMEnabled: true,
+						},
+					},
+				},
+				bidResponse: &openrtb2.BidResponse{
+					SeatBid: []openrtb2.SeatBid{
+						{
+							Bid: []openrtb2.Bid{
+								{
+									ID:   "12345",
+									BURL: `http://burl.com`,
+									AdM:  `sample_creative`,
+									Ext:  []byte(`{"imp_ct_mthd":0}`),
+								},
+							},
+							Seat: string(openrtb_ext.BidderAppnexus),
+						},
+					},
+				},
+			},
+			want: &openrtb2.BidResponse{
+				SeatBid: []openrtb2.SeatBid{
+					{
+						Bid: []openrtb2.Bid{
+							{
+								ID:   "12345",
+								BURL: `Tracking URL&owsspburl=http%3A%2F%2Fburl.com`,
+								AdM:  `sample_creative`,
+								Ext:  []byte(`{"imp_ct_mthd":1}`),
+							},
+						},
+						Seat: string(openrtb_ext.BidderAppnexus),
 					},
 				},
 			},

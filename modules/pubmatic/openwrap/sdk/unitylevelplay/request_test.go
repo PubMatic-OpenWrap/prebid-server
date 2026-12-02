@@ -6,9 +6,9 @@ import (
 	"github.com/golang/mock/gomock"
 	"github.com/prebid/openrtb/v20/adcom1"
 	"github.com/prebid/openrtb/v20/openrtb2"
-	mock_metrics "github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/metrics/mock"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/models"
-	"github.com/prebid/prebid-server/v3/util/ptrutil"
+	mock_metrics "github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/metrics/mock"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models"
+	"github.com/prebid/prebid-server/v4/util/ptrutil"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -1107,6 +1107,18 @@ func TestModifyUser(t *testing.T) {
 				Gender:   "M",
 				Keywords: "test,user",
 				Ext:      []byte(`{"sessionduration":300}`),
+			}},
+		},
+		{
+			name: "signal_impdepth_zero_is_copied",
+			request: &openrtb2.BidRequest{User: &openrtb2.User{
+				Ext: []byte(`{"existingKey":"existingValue"}`),
+			}},
+			signal: &openrtb2.User{
+				Ext: []byte(`{"impdepth":0,"sessionduration":300}`),
+			},
+			expected: &openrtb2.BidRequest{User: &openrtb2.User{
+				Ext: []byte(`{"existingKey":"existingValue","sessionduration":300,"impdepth":0}`),
 			}},
 		},
 	}

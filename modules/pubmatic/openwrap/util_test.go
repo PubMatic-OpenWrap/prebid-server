@@ -11,17 +11,16 @@ import (
 	"github.com/prebid/openrtb/v20/adcom1"
 	"github.com/prebid/openrtb/v20/openrtb2"
 	"github.com/prebid/openrtb/v20/openrtb3"
-	"github.com/prebid/prebid-server/v3/config"
-	"github.com/prebid/prebid-server/v3/macros"
-	mock_metrics "github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/metrics/mock"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/models"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/models/adunitconfig"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/models/nbr"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/profilemetadata"
-	mock_profilemetadata "github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/profilemetadata/mock"
-	mock_feature "github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/publisherfeature/mock"
-	"github.com/prebid/prebid-server/v3/usersync"
-	"github.com/prebid/prebid-server/v3/util/ptrutil"
+	"github.com/prebid/prebid-server/v4/config"
+	"github.com/prebid/prebid-server/v4/macros"
+	mock_metrics "github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/metrics/mock"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models/nbr"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/profilemetadata"
+	mock_profilemetadata "github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/profilemetadata/mock"
+	mock_feature "github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/publisherfeature/mock"
+	"github.com/prebid/prebid-server/v4/usersync"
+	"github.com/prebid/prebid-server/v4/util/ptrutil"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -1250,87 +1249,6 @@ func Test_getIP(t *testing.T) {
 	}
 }
 
-func TestCheckIsVideoEnabledForAMP(t *testing.T) {
-	type args struct {
-		adUnitConfig *adunitconfig.AdConfig
-	}
-	tests := []struct {
-		name string
-		args args
-		want bool
-	}{
-		{
-			name: "empty_adunitConfig",
-			args: args{
-				adUnitConfig: nil,
-			},
-			want: false,
-		},
-		{
-			name: "adunitConfig_video_is_nil",
-			args: args{
-				adUnitConfig: &adunitconfig.AdConfig{
-					Video: nil,
-				},
-			},
-			want: false,
-		},
-		{
-			name: "adunitConfig_video_is_disabled",
-			args: args{
-				adUnitConfig: &adunitconfig.AdConfig{
-					Video: &adunitconfig.Video{
-						Enabled: ptrutil.ToPtr(false),
-					},
-				},
-			},
-			want: false,
-		},
-		{
-			name: "adunitConfig_video_is_enabled_but_empty_AmptrafficPercentage",
-			args: args{
-				adUnitConfig: &adunitconfig.AdConfig{
-					Video: &adunitconfig.Video{
-						Enabled:              ptrutil.ToPtr(true),
-						AmpTrafficPercentage: nil,
-					},
-				},
-			},
-			want: true,
-		},
-		{
-			name: "adunitConfig_video_is_enabled_but_and_AmptrafficPercentage_is_0",
-			args: args{
-				adUnitConfig: &adunitconfig.AdConfig{
-					Video: &adunitconfig.Video{
-						Enabled:              ptrutil.ToPtr(true),
-						AmpTrafficPercentage: ptrutil.ToPtr(0),
-					},
-				},
-			},
-			want: false,
-		},
-		{
-			name: "adunitConfig_video_is_enabled_but_and_AmptrafficPercentage_is_100",
-			args: args{
-				adUnitConfig: &adunitconfig.AdConfig{
-					Video: &adunitconfig.Video{
-						Enabled:              ptrutil.ToPtr(true),
-						AmpTrafficPercentage: ptrutil.ToPtr(100),
-					},
-				},
-			},
-			want: true,
-		},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got := isVideoEnabledForAMP(tt.args.adUnitConfig)
-			assert.Equal(t, tt.want, got, tt.name)
-		})
-	}
-}
-
 func TestGetRequestIP(t *testing.T) {
 
 	tests := []struct {
@@ -1727,7 +1645,7 @@ func TestGetAppSubIntegrationPath(t *testing.T) {
 				profileMetaData: mockProfileMetaData,
 			},
 			setup: func() {
-				mockProfileMetaData.EXPECT().GetAppSubIntegrationPath("AppLovin Max SDK Bidding").Return(8, true)
+				mockProfileMetaData.EXPECT().GetAppSubIntegrationPath("AppLovin Max SDK Bidding").Return(models.AppSubIntegrationPath{ID: 8}, true)
 			},
 			want: 8,
 		},
@@ -1742,7 +1660,7 @@ func TestGetAppSubIntegrationPath(t *testing.T) {
 				profileMetaData: mockProfileMetaData,
 			},
 			setup: func() {
-				mockProfileMetaData.EXPECT().GetAppSubIntegrationPath("invalid").Return(0, false)
+				mockProfileMetaData.EXPECT().GetAppSubIntegrationPath("invalid").Return(models.AppSubIntegrationPath{}, false)
 			},
 			want: -1,
 		},
@@ -1758,8 +1676,8 @@ func TestGetAppSubIntegrationPath(t *testing.T) {
 				profileMetaData: mockProfileMetaData,
 			},
 			setup: func() {
-				mockProfileMetaData.EXPECT().GetAppSubIntegrationPath("invalid").Return(0, false)
-				mockProfileMetaData.EXPECT().GetAppSubIntegrationPath("DFP").Return(1, true)
+				mockProfileMetaData.EXPECT().GetAppSubIntegrationPath("invalid").Return(models.AppSubIntegrationPath{}, false)
+				mockProfileMetaData.EXPECT().GetAppSubIntegrationPath("DFP").Return(models.AppSubIntegrationPath{ID: 1}, true)
 			},
 			want: 1,
 		},
@@ -1770,9 +1688,87 @@ func TestGetAppSubIntegrationPath(t *testing.T) {
 				tt.setup()
 			}
 			got := getAppSubIntegrationPath(tt.args.partnerConfigMap, tt.args.profileMetaData)
-			assert.Equal(t, tt.want, got, tt.name)
+			assert.Equal(t, tt.want, got.ID, tt.name)
 		})
 	}
+}
+
+func TestPubmaticMediation(t *testing.T) {
+	path := models.AppSubIntegrationPath{
+		ID:            16,
+		MediationName: "AdMob",
+		MediationPath: "bidding",
+	}
+	tests := []struct {
+		name             string
+		partnerConfigMap map[int]map[string]string
+		path             models.AppSubIntegrationPath
+		want             string
+	}{
+		{
+			name: "server side pubmatic",
+			partnerConfigMap: map[int]map[string]string{
+				1: {models.PREBID_PARTNER_NAME: models.BidderPubMatic, models.SERVER_SIDE_FLAG: "1"},
+			},
+			path: path,
+			want: `{"name":"AdMob","path":"bidding"}`,
+		},
+		{
+			name: "server side pubmatic2",
+			partnerConfigMap: map[int]map[string]string{
+				2: {models.PREBID_PARTNER_NAME: models.BidderPubMaticSecondaryAlias, models.SERVER_SIDE_FLAG: "1"},
+			},
+			path: path,
+			want: `{"name":"AdMob","path":"bidding"}`,
+		},
+		{
+			name: "other partner",
+			partnerConfigMap: map[int]map[string]string{
+				3: {models.PREBID_PARTNER_NAME: "appnexus", models.SERVER_SIDE_FLAG: "1"},
+			},
+			path: path,
+		},
+		{
+			name: "client side pubmatic",
+			partnerConfigMap: map[int]map[string]string{
+				1: {models.PREBID_PARTNER_NAME: models.BidderPubMatic, models.SERVER_SIDE_FLAG: "0"},
+			},
+			path: path,
+		},
+		{
+			name: "empty mediation columns",
+			partnerConfigMap: map[int]map[string]string{
+				1: {models.PREBID_PARTNER_NAME: models.BidderPubMatic, models.SERVER_SIDE_FLAG: "1"},
+			},
+			path: models.AppSubIntegrationPath{ID: 1},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := pubmaticMediation(tt.partnerConfigMap, tt.path)
+			if tt.want == "" {
+				assert.Nil(t, got)
+				return
+			}
+			assert.JSONEq(t, tt.want, string(got))
+		})
+	}
+}
+
+func TestGetAppSubIntegrationPathMediationFields(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	defer ctrl.Finish()
+	mockProfileMetaData := mock_profilemetadata.NewMockProfileMetaData(ctrl)
+	mockProfileMetaData.EXPECT().GetAppSubIntegrationPath("AdMob - SDK Bidding").Return(models.AppSubIntegrationPath{
+		ID:            16,
+		MediationName: "admob",
+		MediationPath: "bidding",
+	}, true)
+
+	got := getAppSubIntegrationPath(map[int]map[string]string{
+		models.VersionLevelConfigID: {models.SubIntegrationPathKey: "AdMob - SDK Bidding"},
+	}, mockProfileMetaData)
+	assert.Equal(t, models.AppSubIntegrationPath{ID: 16, MediationName: "admob", MediationPath: "bidding"}, got)
 }
 
 func TestSearchAccountID(t *testing.T) {
@@ -2064,6 +2060,17 @@ func TestUpdateUserExtWithValidValues(t *testing.T) {
 			},
 			want: &openrtb2.User{
 				Ext: json.RawMessage(`{"sessionduration":40,"impdepth":10}`),
+			},
+		},
+		{
+			name: "test_valid_user_ext_impdepth_zero",
+			args: args{
+				user: &openrtb2.User{
+					Ext: json.RawMessage(`{"impdepth":0}`),
+				},
+			},
+			want: &openrtb2.User{
+				Ext: json.RawMessage(`{"impdepth":0}`),
 			},
 		},
 		{
@@ -2486,6 +2493,93 @@ func TestOpenWrapGetMultiFloors(t *testing.T) {
 					IsActive: true, Tier1: 1, Tier2: 2, Tier3: 3,
 				})
 				mockEngine.EXPECT().RecordMBMFRequests(models.EndpointAppLovinMax, "5890", models.MBMFSuccess)
+			},
+		},
+		{
+			name: "TradPlus endpoint runs MBMF gating",
+			args: args{
+				rctx: models.RequestCtx{
+					Endpoint:  models.EndpointTradPlus,
+					PubID:     5890,
+					PubIDStr:  "5890",
+					ProfileID: 1234,
+					DeviceCtx: models.DeviceCtx{
+						DerivedCountryCode: "US",
+					},
+				},
+				imp: openrtb2.Imp{
+					TagID: "adunit",
+					Instl: 1,
+				},
+			},
+			want: &models.MultiFloors{IsActive: true, Tier1: 1, Tier2: 2, Tier3: 3},
+			setup: func() {
+				mockFeature.EXPECT().IsMBMFPublisherEnabled(5890).Return(true)
+				mockFeature.EXPECT().IsMBMFCountryForPublisher("US", 5890).Return(true)
+				mockFeature.EXPECT().IsMBMFEnabledForAdUnitFormat(5890, models.AdUnitFormatInstl).Return(true)
+				mockFeature.EXPECT().GetProfileAdUnitMultiFloors(1234).Return(nil)
+				mockFeature.EXPECT().GetMBMFFloorsForAdUnitFormat(5890, models.AdUnitFormatInstl).Return(&models.MultiFloors{
+					IsActive: true, Tier1: 1, Tier2: 2, Tier3: 3,
+				})
+				mockEngine.EXPECT().RecordMBMFRequests(models.EndpointTradPlus, "5890", models.MBMFSuccess)
+			},
+		},
+		{
+			name: "CloudX endpoint runs MBMF gating",
+			args: args{
+				rctx: models.RequestCtx{
+					Endpoint:  models.EndpointCloudX,
+					PubID:     5890,
+					PubIDStr:  "5890",
+					ProfileID: 1234,
+					DeviceCtx: models.DeviceCtx{
+						DerivedCountryCode: "US",
+					},
+				},
+				imp: openrtb2.Imp{
+					TagID: "adunit",
+					Instl: 1,
+				},
+			},
+			want: &models.MultiFloors{IsActive: true, Tier1: 1, Tier2: 2, Tier3: 3},
+			setup: func() {
+				mockFeature.EXPECT().IsMBMFPublisherEnabled(5890).Return(true)
+				mockFeature.EXPECT().IsMBMFCountryForPublisher("US", 5890).Return(true)
+				mockFeature.EXPECT().IsMBMFEnabledForAdUnitFormat(5890, models.AdUnitFormatInstl).Return(true)
+				mockFeature.EXPECT().GetProfileAdUnitMultiFloors(1234).Return(nil)
+				mockFeature.EXPECT().GetMBMFFloorsForAdUnitFormat(5890, models.AdUnitFormatInstl).Return(&models.MultiFloors{
+					IsActive: true, Tier1: 1, Tier2: 2, Tier3: 3,
+				})
+				mockEngine.EXPECT().RecordMBMFRequests(models.EndpointCloudX, "5890", models.MBMFSuccess)
+			},
+		},
+		{
+			name: "Pangle endpoint runs MBMF gating",
+			args: args{
+				rctx: models.RequestCtx{
+					Endpoint:  models.EndpointPangle,
+					PubID:     5890,
+					PubIDStr:  "5890",
+					ProfileID: 1234,
+					DeviceCtx: models.DeviceCtx{
+						DerivedCountryCode: "US",
+					},
+				},
+				imp: openrtb2.Imp{
+					TagID: "adunit",
+					Instl: 1,
+				},
+			},
+			want: &models.MultiFloors{IsActive: true, Tier1: 1, Tier2: 2, Tier3: 3},
+			setup: func() {
+				mockFeature.EXPECT().IsMBMFPublisherEnabled(5890).Return(true)
+				mockFeature.EXPECT().IsMBMFCountryForPublisher("US", 5890).Return(true)
+				mockFeature.EXPECT().IsMBMFEnabledForAdUnitFormat(5890, models.AdUnitFormatInstl).Return(true)
+				mockFeature.EXPECT().GetProfileAdUnitMultiFloors(1234).Return(nil)
+				mockFeature.EXPECT().GetMBMFFloorsForAdUnitFormat(5890, models.AdUnitFormatInstl).Return(&models.MultiFloors{
+					IsActive: true, Tier1: 1, Tier2: 2, Tier3: 3,
+				})
+				mockEngine.EXPECT().RecordMBMFRequests(models.EndpointPangle, "5890", models.MBMFSuccess)
 			},
 		},
 		{

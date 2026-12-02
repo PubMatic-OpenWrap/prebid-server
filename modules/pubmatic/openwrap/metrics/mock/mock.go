@@ -9,7 +9,7 @@ import (
 	time "time"
 
 	gomock "github.com/golang/mock/gomock"
-	metrics "github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/metrics"
+	metrics "github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/metrics"
 )
 
 // MockMetricsEngine is a mock of MetricsEngine interface.
@@ -923,16 +923,16 @@ func (mr *MockMetricsEngineMockRecorder) RecordVideoInstlImpsStats(arg0, arg1 in
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecordVideoInstlImpsStats", reflect.TypeOf((*MockMetricsEngine)(nil).RecordVideoInstlImpsStats), arg0, arg1)
 }
 
-// RecordRequestWithSchainABTestEnabled mocks base method.
-func (m *MockMetricsEngine) RecordRequestWithSchainABTestEnabled() {
+// RecordRequestWithSchainNodeRemoved mocks base method.
+func (m *MockMetricsEngine) RecordRequestWithSchainNodeRemoved(endpoint string) {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "RecordRequestWithSchainABTestEnabled")
+	m.ctrl.Call(m, "RecordRequestWithSchainNodeRemoved", endpoint)
 }
 
-// RecordRequestWithSchainABTestEnabled indicates an expected call of RecordRequestWithSchainABTestEnabled.
-func (mr *MockMetricsEngineMockRecorder) RecordRequestWithSchainABTestEnabled() *gomock.Call {
+// RecordRequestWithSchainNodeRemoved indicates an expected call of RecordRequestWithSchainNodeRemoved.
+func (mr *MockMetricsEngineMockRecorder) RecordRequestWithSchainNodeRemoved(endpoint interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecordRequestWithSchainABTestEnabled", reflect.TypeOf((*MockMetricsEngine)(nil).RecordRequestWithSchainABTestEnabled))
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecordRequestWithSchainNodeRemoved", reflect.TypeOf((*MockMetricsEngine)(nil).RecordRequestWithSchainNodeRemoved), endpoint)
 }
 
 // Shutdown mocks base method.

@@ -11,12 +11,12 @@ import (
 	"github.com/golang/glog"
 	"github.com/prebid/openrtb/v20/openrtb2"
 	"github.com/prebid/openrtb/v20/openrtb3"
-	"github.com/prebid/prebid-server/v3/analytics"
-	"github.com/prebid/prebid-server/v3/analytics/pubmatic"
-	"github.com/prebid/prebid-server/v3/metrics"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/models"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/sdk/sdkutils"
-	"github.com/prebid/prebid-server/v3/openrtb_ext"
+	"github.com/prebid/prebid-server/v4/analytics"
+	"github.com/prebid/prebid-server/v4/analytics/pubmatic"
+	"github.com/prebid/prebid-server/v4/metrics"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/sdk/sdkutils"
+	"github.com/prebid/prebid-server/v4/openrtb_ext"
 )
 
 // recordRejectedBids records the rejected bids and respective rejection reason code
@@ -80,7 +80,7 @@ func UpdateResponseExtOW(w http.ResponseWriter, bidResponse *openrtb2.BidRespons
 		if updatedExt, err := jsonparser.Set([]byte(bidResponse.Ext), []byte(strconv.Quote(owlogger)), "owlogger"); err == nil {
 			bidResponse.Ext = updatedExt
 		}
-	} else if rCtx.Endpoint == models.EndpointAppLovinMax || rCtx.Endpoint == models.EndpointUnityLevelPlay || rCtx.Endpoint == models.EndpointAPS {
+	} else if rCtx.Endpoint == models.EndpointAppLovinMax || rCtx.Endpoint == models.EndpointUnityLevelPlay || rCtx.Endpoint == models.EndpointCloudX || rCtx.Endpoint == models.EndpointPangle || rCtx.Endpoint == models.EndpointTradPlus || rCtx.Endpoint == models.EndpointAPS {
 		bidResponse.Ext = nil
 		if rCtx.AppLovinMax.Reject || rCtx.UnityLevelPlay.Reject {
 			w.WriteHeader(http.StatusNoContent)

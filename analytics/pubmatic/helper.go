@@ -15,11 +15,11 @@ import (
 	"github.com/buger/jsonparser"
 	"github.com/golang/glog"
 	"github.com/prebid/openrtb/v20/openrtb2"
-	"github.com/prebid/prebid-server/v3/analytics"
-	"github.com/prebid/prebid-server/v3/analytics/pubmatic/mhttp"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/models"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/sdk/sdkutils"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/wakanda"
+	"github.com/prebid/prebid-server/v4/analytics"
+	"github.com/prebid/prebid-server/v4/analytics/pubmatic/mhttp"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/sdk/sdkutils"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/wakanda"
 )
 
 const parseUrlFormat = "json"
@@ -105,7 +105,7 @@ func RestoreBidResponse(rctx *models.RequestCtx, ao analytics.AuctionObject) err
 		return nil
 	}
 
-	if rctx.AppLovinMax.Reject || rctx.GoogleSDK.Reject || rctx.UnityLevelPlay.Reject || rctx.APS.Reject {
+	if rctx.AppLovinMax.Reject || rctx.GoogleSDK.Reject || rctx.UnityLevelPlay.Reject || rctx.CloudX.Reject || rctx.Pangle.Reject || rctx.TradPlus.Reject || rctx.APS.Reject {
 		return nil
 	}
 
@@ -140,7 +140,7 @@ func RestoreBidResponse(rctx *models.RequestCtx, ao analytics.AuctionObject) err
 		}
 	}
 
-	if rctx.Endpoint == models.EndpointUnityLevelPlay {
+	if rctx.Endpoint == models.EndpointUnityLevelPlay || rctx.Endpoint == models.EndpointCloudX || rctx.Endpoint == models.EndpointPangle || rctx.Endpoint == models.EndpointTradPlus {
 		if err := json.Unmarshal([]byte(ao.Response.SeatBid[0].Bid[0].AdM), orignalResponse); err != nil {
 			return err
 		}

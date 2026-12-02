@@ -5,8 +5,8 @@ import (
 
 	"github.com/prebid/openrtb/v20/openrtb2"
 	"github.com/prebid/openrtb/v20/openrtb3"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/models"
-	"github.com/prebid/prebid-server/v3/openrtb_ext"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models"
+	"github.com/prebid/prebid-server/v4/openrtb_ext"
 )
 
 // WloggerRecord structure for wrapper analytics logger object
@@ -190,7 +190,7 @@ func (wlog *WloggerRecord) logIntegrationType(endpoint string) {
 	switch endpoint {
 	case models.EndpointAMP:
 		wlog.IntegrationType = models.TypeAmp
-	case models.EndpointV25, models.EndpointAppLovinMax, models.EndpointGoogleSDK, models.EndpointUnityLevelPlay, models.EndpointAPS:
+	case models.EndpointV25, models.EndpointAppLovinMax, models.EndpointGoogleSDK, models.EndpointUnityLevelPlay, models.EndpointCloudX, models.EndpointPangle, models.EndpointTradPlus, models.EndpointAPS:
 		wlog.IntegrationType = models.TypeSDK
 	case models.EndpointVAST:
 		wlog.IntegrationType = models.TypeTag

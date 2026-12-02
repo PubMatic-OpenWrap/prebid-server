@@ -3,7 +3,6 @@ package openwrap
 import (
 	"encoding/json"
 	"fmt"
-	"math/rand"
 	"net/http"
 	"os"
 	"regexp"
@@ -19,15 +18,14 @@ import (
 	"github.com/prebid/openrtb/v20/adcom1"
 	"github.com/prebid/openrtb/v20/openrtb2"
 	"github.com/prebid/openrtb/v20/openrtb3"
-	"github.com/prebid/prebid-server/v3/metrics"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/adapters"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/models"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/models/adunitconfig"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/models/nbr"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/profilemetadata"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/sdk/sdkutils"
-	"github.com/prebid/prebid-server/v3/openrtb_ext"
-	gppPolicy "github.com/prebid/prebid-server/v3/privacy/gpp"
+	"github.com/prebid/prebid-server/v4/metrics"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/adapters"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models/nbr"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/profilemetadata"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/sdk/sdkutils"
+	"github.com/prebid/prebid-server/v4/openrtb_ext"
+	gppPolicy "github.com/prebid/prebid-server/v4/privacy/gpp"
 )
 
 var uidRegexp = regexp.MustCompile(`^(UID2|ID5|BGID|euid|PAIRID|IDL|connectid|firstid|utiq):`)
@@ -393,18 +391,6 @@ func getPlatformFromRequest(request *openrtb2.BidRequest) string {
 	return platform
 }
 
-// for AMP requests based on traffic percentage, we will decide to send video or not
-// if traffic percentage is not defined then send video
-// if traffic percentage is defined then send video based on percentage
-func isVideoEnabledForAMP(adUnitConfig *adunitconfig.AdConfig) bool {
-	if adUnitConfig == nil || adUnitConfig.Video == nil || adUnitConfig.Video.Enabled == nil || !*adUnitConfig.Video.Enabled {
-		return false
-	} else if adUnitConfig.Video.AmpTrafficPercentage == nil || rand.Intn(100) < *adUnitConfig.Video.AmpTrafficPercentage {
-		return true
-	}
-	return false
-}
-
 func GetRequestIP(body []byte, request *http.Request) string {
 	ipBytes, _, _, _ := jsonparser.Get(body, "device", "ip")
 	if len(ipBytes) > 0 {
@@ -455,7 +441,10 @@ func getAppIntegrationPath(partnerConfigMap map[int]map[string]string, profileMe
 	return -1
 }
 
-func getAppSubIntegrationPath(partnerConfigMap map[int]map[string]string, profileMetaData profilemetadata.ProfileMetaData) int {
+func getAppSubIntegrationPath(partnerConfigMap map[int]map[string]string, profileMetaData profilemetadata.ProfileMetaData) models.AppSubIntegrationPath {
+	if profileMetaData == nil {
+		return models.AppSubIntegrationPath{ID: -1}
+	}
 	if appSubIntegrationPathStr, ok := partnerConfigMap[models.VersionLevelConfigID][models.SubIntegrationPathKey]; ok {
 		if appSubIntegrationPath, ok := profileMetaData.GetAppSubIntegrationPath(appSubIntegrationPathStr); ok {
 			return appSubIntegrationPath
@@ -466,7 +455,24 @@ func getAppSubIntegrationPath(partnerConfigMap map[int]map[string]string, profil
 			return adserver
 		}
 	}
-	return -1
+	return models.AppSubIntegrationPath{ID: -1}
+}
+
+// pubmaticMediation returns imp.ext.prebid.bidder.pubmatic.mediation for a server-side PubMatic partner.
+// name and path come from the resolved AppSubIntegrationPath row.
+func pubmaticMediation(partnerConfigMap map[int]map[string]string, appSubIntegrationPath models.AppSubIntegrationPath) json.RawMessage {
+	if !models.HasPubMaticPartner(partnerConfigMap) {
+		return nil
+	}
+	mediation := appSubIntegrationPath.ImpMediation()
+	if mediation == nil {
+		return nil
+	}
+	raw, err := json.Marshal(mediation)
+	if err != nil {
+		return nil
+	}
+	return raw
 }
 
 func getAccountIdFromRawRequest(hasStoredRequest bool, storedRequest, originalRequest json.RawMessage) (string, bool, bool, []error) {
@@ -556,9 +562,9 @@ func UpdateUserExtWithValidValues(user *openrtb2.User) {
 			userExt.SessionDuration = 0
 		}
 
-		if userExt.ImpDepth < 0 {
-			glog.Warningf("Invalid impdepth value: %v. Only positive values are allowed.", userExt.ImpDepth)
-			userExt.ImpDepth = 0
+		if userExt.ImpDepth != nil && *userExt.ImpDepth < 0 {
+			glog.Warningf("Invalid impdepth value: %d. Only non-negative values are allowed.", *userExt.ImpDepth)
+			userExt.ImpDepth = nil
 		}
 		eids := ValidateEIDs(userExt.Eids)
 		userExt.Eids = nil

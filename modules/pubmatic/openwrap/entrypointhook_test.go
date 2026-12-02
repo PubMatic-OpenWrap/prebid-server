@@ -7,17 +7,17 @@ import (
 	"time"
 
 	"github.com/golang/mock/gomock"
-	"github.com/prebid/prebid-server/v3/hooks/hookexecution"
-	"github.com/prebid/prebid-server/v3/hooks/hookstage"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/cache"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/config"
-	mock_metrics "github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/metrics/mock"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/models"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/models/nbr"
-	mock_feature "github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/publisherfeature/mock"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/sdk/sdkutils"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/wakanda"
-	"github.com/prebid/prebid-server/v3/openrtb_ext"
+	"github.com/prebid/prebid-server/v4/hooks/hookexecution"
+	"github.com/prebid/prebid-server/v4/hooks/hookstage"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/cache"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/config"
+	mock_metrics "github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/metrics/mock"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models/nbr"
+	mock_feature "github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/publisherfeature/mock"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/sdk/sdkutils"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/wakanda"
+	"github.com/prebid/prebid-server/v4/openrtb_ext"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -72,12 +72,12 @@ func TestOpenWrap_handleEntrypointHook(t *testing.T) {
 				setup: func(mme *mock_metrics.MockMetricsEngine) {},
 			},
 			want: hookstage.HookResult[hookstage.EntrypointPayload]{
-				ModuleContext: hookstage.ModuleContext{
+				ModuleContext: moduleContextFromMap(map[string]any{
 					"rctx": models.RequestCtx{
 						Sshb:      "1",
 						DeviceCtx: models.DeviceCtx{IP: "127.0.0.1", UA: "go-test"},
 					},
-				},
+				}),
 			},
 		},
 		{
@@ -110,7 +110,7 @@ func TestOpenWrap_handleEntrypointHook(t *testing.T) {
 				setup: func(mme *mock_metrics.MockMetricsEngine) {},
 			},
 			want: hookstage.HookResult[hookstage.EntrypointPayload]{
-				ModuleContext: hookstage.ModuleContext{
+				ModuleContext: moduleContextFromMap(map[string]any{
 					"rctx": models.RequestCtx{
 						PubIDStr:                  "5890",
 						PubID:                     5890,
@@ -145,7 +145,7 @@ func TestOpenWrap_handleEntrypointHook(t *testing.T) {
 						WakandaDebug:                    &wakanda.Debug{},
 						ImpCountingMethodEnabledBidders: make(map[string]struct{}),
 					},
-				},
+				}),
 			},
 			wantErr: nil,
 		},
@@ -178,7 +178,7 @@ func TestOpenWrap_handleEntrypointHook(t *testing.T) {
 				setup: func(mme *mock_metrics.MockMetricsEngine) {},
 			},
 			want: hookstage.HookResult[hookstage.EntrypointPayload]{
-				ModuleContext: hookstage.ModuleContext{
+				ModuleContext: moduleContextFromMap(map[string]any{
 					"rctx": models.RequestCtx{
 						PubIDStr:                        "5890",
 						PubID:                           5890,
@@ -204,7 +204,7 @@ func TestOpenWrap_handleEntrypointHook(t *testing.T) {
 						WakandaDebug:                    &wakanda.Debug{},
 						ImpCountingMethodEnabledBidders: make(map[string]struct{}),
 					},
-				},
+				}),
 			},
 			wantErr: nil,
 		},
@@ -263,7 +263,7 @@ func TestOpenWrap_handleEntrypointHook(t *testing.T) {
 				setup: func(mme *mock_metrics.MockMetricsEngine) {},
 			},
 			want: hookstage.HookResult[hookstage.EntrypointPayload]{
-				ModuleContext: hookstage.ModuleContext{
+				ModuleContext: moduleContextFromMap(map[string]any{
 					"rctx": models.RequestCtx{
 						ProfileID:        43563,
 						PubID:            5890,
@@ -296,7 +296,7 @@ func TestOpenWrap_handleEntrypointHook(t *testing.T) {
 						WakandaDebug:                    &wakanda.Debug{},
 						ImpCountingMethodEnabledBidders: make(map[string]struct{}),
 					},
-				},
+				}),
 			},
 			wantErr: nil,
 		},
@@ -325,7 +325,7 @@ func TestOpenWrap_handleEntrypointHook(t *testing.T) {
 				setup: func(mme *mock_metrics.MockMetricsEngine) {},
 			},
 			want: hookstage.HookResult[hookstage.EntrypointPayload]{
-				ModuleContext: hookstage.ModuleContext{
+				ModuleContext: moduleContextFromMap(map[string]any{
 					"rctx": models.RequestCtx{
 						ProfileID:        43563,
 						PubID:            5890,
@@ -358,7 +358,7 @@ func TestOpenWrap_handleEntrypointHook(t *testing.T) {
 						WakandaDebug:                    &wakanda.Debug{},
 						ImpCountingMethodEnabledBidders: make(map[string]struct{}),
 					},
-				},
+				}),
 			},
 			wantErr: nil,
 		},
@@ -420,11 +420,11 @@ func TestOpenWrap_handleEntrypointHook(t *testing.T) {
 				setup: func(mme *mock_metrics.MockMetricsEngine) {},
 			},
 			want: hookstage.HookResult[hookstage.EntrypointPayload]{
-				ModuleContext: hookstage.ModuleContext{
+				ModuleContext: moduleContextFromMap(map[string]any{
 					"rctx": models.RequestCtx{
 						Endpoint: models.EndpointHybrid,
 					},
-				},
+				}),
 			},
 			wantErr: nil,
 		},
@@ -449,11 +449,11 @@ func TestOpenWrap_handleEntrypointHook(t *testing.T) {
 				setup: func(mme *mock_metrics.MockMetricsEngine) {},
 			},
 			want: hookstage.HookResult[hookstage.EntrypointPayload]{
-				ModuleContext: hookstage.ModuleContext{
+				ModuleContext: moduleContextFromMap(map[string]any{
 					"rctx": models.RequestCtx{
 						Endpoint: models.EndpointHybrid,
 					},
-				},
+				}),
 			},
 			wantErr: nil,
 		},
@@ -486,7 +486,7 @@ func TestOpenWrap_handleEntrypointHook(t *testing.T) {
 				setup: func(mme *mock_metrics.MockMetricsEngine) {},
 			},
 			want: hookstage.HookResult[hookstage.EntrypointPayload]{
-				ModuleContext: hookstage.ModuleContext{
+				ModuleContext: moduleContextFromMap(map[string]any{
 					"rctx": models.RequestCtx{
 						PubIDStr:                        "5890",
 						PubID:                           5890,
@@ -511,7 +511,7 @@ func TestOpenWrap_handleEntrypointHook(t *testing.T) {
 						WakandaDebug:                    &wakanda.Debug{},
 						ImpCountingMethodEnabledBidders: make(map[string]struct{}),
 					},
-				},
+				}),
 			},
 			wantErr: nil,
 		},
@@ -544,7 +544,7 @@ func TestOpenWrap_handleEntrypointHook(t *testing.T) {
 				setup: func(mme *mock_metrics.MockMetricsEngine) {},
 			},
 			want: hookstage.HookResult[hookstage.EntrypointPayload]{
-				ModuleContext: hookstage.ModuleContext{
+				ModuleContext: moduleContextFromMap(map[string]any{
 					"rctx": models.RequestCtx{
 						PubIDStr:                        "5890",
 						PubID:                           5890,
@@ -571,11 +571,11 @@ func TestOpenWrap_handleEntrypointHook(t *testing.T) {
 						SendBurl:                        true,
 						ImpCountingMethodEnabledBidders: make(map[string]struct{}),
 					},
-				},
+				}),
 			},
 			doMutate: true,
 			wantErr:  nil,
-			wantBody: []byte(`{"id":"test-case-1","imp":[{"id":"1","banner":{"format":[{"w":728,"h":90},{"w":300,"h":250}],"w":700,"h":900,"api":[5,6,7]},"video":{"mimes":["video/mp4","video/mpeg"],"w":640,"h":480},"displaymanager":"PubMatic_OpenBid_SDK","displaymanagerver":"1.4.0","tagid":"/43743431/DMDemo","bidfloor":0.01,"bidfloorcur":"USD","clickbrowser":0,"secure":0,"exp":14400}],"app":{"id":"1234567","name":"DrawHappyAngel","bundle":"com.newstory.DrawHappyAngel","storeurl":"https://itunes.apple.com/us/app/pubmatic-sdk-app/id1175273098","cat":["IAB9-30"],"ver":"0.5.4","paid":4,"publisher":{"id":"5890","name":"New Story Inc.","ext":{"installed_sdk":{"id":"MOLOCO_BIDDING","sdk_version":{"major":1,"minor":0,"micro":0},"adapter_version":{"major":1,"minor":0,"micro":0}}}},"ext":{"orientation":1}},"device":{"geo":{"lat":40.7429,"lon":-73.9392,"type":2,"ipservice":3,"country":"USA","region":"ny","metro":"501","city":"Queens","zip":"11101","ext":{"org":"Myanmar Broadband Telecom Co.","isp":"Myanmar Broadband Telecom Co."}},"lmt":0,"ua":"signal_UA","ip":"38.158.207.171","devicetype":4,"make":"Google","model":"AndroidSDKbuiltforx86","os":"Android","osv":"9","hwv":"ruby","h":1794,"w":1080,"ppi":440,"pxratio":2.625,"js":1,"language":"en-US","carrier":"Android","mccmnc":"310-260","connectiontype":5,"ifa":"07c387f2-e030-428f-8336-42f682150759","ext":{"atts":3}},"user":{"data":[{"id":"1234"}],"ext":{"gdpr":0}},"at":1,"tmax":1000,"bcat":["IAB26-4","IAB26-2","IAB25-6","IAB25-5","IAB25-4","IAB25-3","IAB25-1","IAB25-7","IAB8-18","IAB26-3","IAB26-1","IAB8-5","IAB25-2","IAB11-4"],"source":{"ext":{"schain":{"ver":"1.0","complete":1,"nodes":[{"asi":"applovin.com","sid":"53bf468f18c5a0e2b7d4e3f748c677c1","rid":"494dbe15a3ce08c54f4e456363f35a022247f997","hp":1}]},"omidpn":"PubMatic","omidpv":"1.2.11-Pubmatic"}},"regs":{"ext":{"gdpr":0}},"ext":{"prebid":{"bidderparams":{"pubmatic":{"sendburl":true,"wrapper":{"profileid":12929,"versionid":1,"clientconfig":1}}}}}}`),
+			wantBody: []byte(`{"id":"test-case-1","imp":[{"id":"1","banner":{"format":[{"w":728,"h":90},{"w":300,"h":250}],"w":700,"h":900,"pos":7,"api":[5,6,7]},"video":{"mimes":["video/mp4","video/mpeg"],"w":640,"h":480},"displaymanager":"PubMatic_OpenBid_SDK","displaymanagerver":"1.4.0","tagid":"/43743431/DMDemo","bidfloor":0.01,"bidfloorcur":"USD","clickbrowser":0,"secure":0,"exp":14400}],"app":{"id":"1234567","name":"DrawHappyAngel","bundle":"com.newstory.DrawHappyAngel","storeurl":"https://itunes.apple.com/us/app/pubmatic-sdk-app/id1175273098","cat":["IAB9-30"],"ver":"0.5.4","paid":4,"publisher":{"id":"5890","name":"New Story Inc.","ext":{"installed_sdk":{"id":"MOLOCO_BIDDING","sdk_version":{"major":1,"minor":0,"micro":0},"adapter_version":{"major":1,"minor":0,"micro":0}}}},"ext":{"orientation":1}},"device":{"geo":{"lat":40.7429,"lon":-73.9392,"type":2,"ipservice":3,"country":"USA","region":"ny","metro":"501","city":"Queens","zip":"11101","ext":{"org":"Myanmar Broadband Telecom Co.","isp":"Myanmar Broadband Telecom Co."}},"lmt":0,"ua":"signal_UA","ip":"38.158.207.171","devicetype":4,"make":"Google","model":"AndroidSDKbuiltforx86","os":"Android","osv":"9","hwv":"ruby","h":1794,"w":1080,"ppi":440,"pxratio":2.625,"js":1,"language":"en-US","carrier":"Android","mccmnc":"310-260","connectiontype":5,"ifa":"07c387f2-e030-428f-8336-42f682150759","ext":{"atts":3}},"user":{"data":[{"id":"1234"}],"ext":{"gdpr":0}},"at":1,"tmax":1000,"bcat":["IAB26-4","IAB26-2","IAB25-6","IAB25-5","IAB25-4","IAB25-3","IAB25-1","IAB25-7","IAB8-18","IAB26-3","IAB26-1","IAB8-5","IAB25-2","IAB11-4"],"source":{"ext":{"schain":{"ver":"1.0","complete":1,"nodes":[{"asi":"applovin.com","sid":"53bf468f18c5a0e2b7d4e3f748c677c1","rid":"494dbe15a3ce08c54f4e456363f35a022247f997","hp":1}]},"omidpn":"PubMatic","omidpv":"1.2.11-Pubmatic"}},"regs":{"ext":{"gdpr":0}},"ext":{"prebid":{"bidderparams":{"pubmatic":{"sendburl":true,"wrapper":{"profileid":12929,"versionid":1,"clientconfig":1}}}}}}`),
 		},
 		{
 			name: "valid request for applovin max /openrtb2/auction?source=owsdk&agent=max request with wakanda enable",
@@ -606,7 +606,7 @@ func TestOpenWrap_handleEntrypointHook(t *testing.T) {
 				setup: func(mme *mock_metrics.MockMetricsEngine) {},
 			},
 			want: hookstage.HookResult[hookstage.EntrypointPayload]{
-				ModuleContext: hookstage.ModuleContext{
+				ModuleContext: moduleContextFromMap(map[string]any{
 					"rctx": models.RequestCtx{
 						PubIDStr:                  "111",
 						PubID:                     111,
@@ -649,11 +649,11 @@ func TestOpenWrap_handleEntrypointHook(t *testing.T) {
 						SendBurl:                        true,
 						ImpCountingMethodEnabledBidders: make(map[string]struct{}),
 					},
-				},
+				}),
 			},
 			doMutate: true,
 			wantErr:  nil,
-			wantBody: []byte(`{"id":"test-case-1","imp":[{"id":"1","banner":{"format":[{"w":728,"h":90},{"w":300,"h":250}],"w":700,"h":900,"api":[5,6,7]},"video":{"mimes":["video/mp4","video/mpeg"],"w":640,"h":480},"displaymanager":"PubMatic_OpenBid_SDK","displaymanagerver":"1.4.0","tagid":"/43743431/DMDemo","bidfloor":0.01,"bidfloorcur":"USD","clickbrowser":0,"secure":0,"exp":14400}],"app":{"id":"1234567","name":"DrawHappyAngel","bundle":"com.newstory.DrawHappyAngel","storeurl":"https://itunes.apple.com/us/app/pubmatic-sdk-app/id1175273098","cat":["IAB9-30"],"ver":"0.5.4","paid":4,"publisher":{"id":"111","name":"New Story Inc.","ext":{"installed_sdk":{"id":"MOLOCO_BIDDING","sdk_version":{"major":1,"minor":0,"micro":0},"adapter_version":{"major":1,"minor":0,"micro":0}}}},"ext":{"orientation":1}},"device":{"geo":{"lat":40.7429,"lon":-73.9392,"type":2,"ipservice":3,"country":"USA","region":"ny","metro":"501","city":"Queens","zip":"11101","ext":{"org":"Myanmar Broadband Telecom Co.","isp":"Myanmar Broadband Telecom Co."}},"lmt":0,"ua":"signal_UA","ip":"38.158.207.171","devicetype":4,"make":"Google","model":"AndroidSDKbuiltforx86","os":"Android","osv":"9","hwv":"ruby","h":1794,"w":1080,"ppi":440,"pxratio":2.625,"js":1,"language":"en-US","carrier":"Android","mccmnc":"310-260","connectiontype":5,"ifa":"07c387f2-e030-428f-8336-42f682150759","ext":{"atts":3}},"user":{"data":[{"id":"1234"}],"ext":{"gdpr":0}},"at":1,"tmax":1000,"bcat":["IAB26-4","IAB26-2","IAB25-6","IAB25-5","IAB25-4","IAB25-3","IAB25-1","IAB25-7","IAB8-18","IAB26-3","IAB26-1","IAB8-5","IAB25-2","IAB11-4"],"source":{"ext":{"schain":{"ver":"1.0","complete":1,"nodes":[{"asi":"applovin.com","sid":"53bf468f18c5a0e2b7d4e3f748c677c1","rid":"494dbe15a3ce08c54f4e456363f35a022247f997","hp":1}]},"omidpn":"PubMatic","omidpv":"1.2.11-Pubmatic"}},"regs":{"ext":{"gdpr":0}},"ext":{"prebid":{"bidderparams":{"pubmatic":{"sendburl":true,"wrapper":{"profileid":222,"versionid":1,"clientconfig":1}}}}}}`),
+			wantBody: []byte(`{"id":"test-case-1","imp":[{"id":"1","banner":{"format":[{"w":728,"h":90},{"w":300,"h":250}],"w":700,"h":900,"pos":7,"api":[5,6,7]},"video":{"mimes":["video/mp4","video/mpeg"],"w":640,"h":480},"displaymanager":"PubMatic_OpenBid_SDK","displaymanagerver":"1.4.0","tagid":"/43743431/DMDemo","bidfloor":0.01,"bidfloorcur":"USD","clickbrowser":0,"secure":0,"exp":14400}],"app":{"id":"1234567","name":"DrawHappyAngel","bundle":"com.newstory.DrawHappyAngel","storeurl":"https://itunes.apple.com/us/app/pubmatic-sdk-app/id1175273098","cat":["IAB9-30"],"ver":"0.5.4","paid":4,"publisher":{"id":"111","name":"New Story Inc.","ext":{"installed_sdk":{"id":"MOLOCO_BIDDING","sdk_version":{"major":1,"minor":0,"micro":0},"adapter_version":{"major":1,"minor":0,"micro":0}}}},"ext":{"orientation":1}},"device":{"geo":{"lat":40.7429,"lon":-73.9392,"type":2,"ipservice":3,"country":"USA","region":"ny","metro":"501","city":"Queens","zip":"11101","ext":{"org":"Myanmar Broadband Telecom Co.","isp":"Myanmar Broadband Telecom Co."}},"lmt":0,"ua":"signal_UA","ip":"38.158.207.171","devicetype":4,"make":"Google","model":"AndroidSDKbuiltforx86","os":"Android","osv":"9","hwv":"ruby","h":1794,"w":1080,"ppi":440,"pxratio":2.625,"js":1,"language":"en-US","carrier":"Android","mccmnc":"310-260","connectiontype":5,"ifa":"07c387f2-e030-428f-8336-42f682150759","ext":{"atts":3}},"user":{"data":[{"id":"1234"}],"ext":{"gdpr":0}},"at":1,"tmax":1000,"bcat":["IAB26-4","IAB26-2","IAB25-6","IAB25-5","IAB25-4","IAB25-3","IAB25-1","IAB25-7","IAB8-18","IAB26-3","IAB26-1","IAB8-5","IAB25-2","IAB11-4"],"source":{"ext":{"schain":{"ver":"1.0","complete":1,"nodes":[{"asi":"applovin.com","sid":"53bf468f18c5a0e2b7d4e3f748c677c1","rid":"494dbe15a3ce08c54f4e456363f35a022247f997","hp":1}]},"omidpn":"PubMatic","omidpv":"1.2.11-Pubmatic"}},"regs":{"ext":{"gdpr":0}},"ext":{"prebid":{"bidderparams":{"pubmatic":{"sendburl":true,"wrapper":{"profileid":222,"versionid":1,"clientconfig":1}}}}}}`),
 		},
 	}
 	for _, tt := range tests {
@@ -670,7 +670,7 @@ func TestOpenWrap_handleEntrypointHook(t *testing.T) {
 
 			if tt.want.ModuleContext != nil {
 				// validate runtime values individually and reset them
-				gotRctx := got.ModuleContext["rctx"].(models.RequestCtx)
+				gotRctx, _ := getRequestCtx(got.ModuleContext)
 				if gotRctx.Endpoint == models.EndpointHybrid || gotRctx.Sshb == "1" {
 					assert.Equal(t, got, tt.want)
 					return
@@ -681,7 +681,7 @@ func TestOpenWrap_handleEntrypointHook(t *testing.T) {
 				assert.NotEmpty(t, gotRctx.GoogleSDK.StartTime)
 				gotRctx.GoogleSDK.StartTime = time.Time{}
 
-				wantRctx := tt.want.ModuleContext["rctx"].(models.RequestCtx)
+				wantRctx, _ := getRequestCtx(tt.want.ModuleContext)
 				if wantRctx.LoggerImpressionID == "" {
 					assert.Len(t, gotRctx.LoggerImpressionID, 36)
 					gotRctx.LoggerImpressionID = ""
@@ -691,7 +691,7 @@ func TestOpenWrap_handleEntrypointHook(t *testing.T) {
 					assert.NotNil(t, gotRctx.SignalRequest, "decoded SDK signal must survive rCtx re-init")
 					gotRctx.SignalRequest = nil
 				}
-				got.ModuleContext["rctx"] = gotRctx
+				setRequestCtx(got.ModuleContext, gotRctx)
 			}
 
 			if tt.doMutate {
@@ -703,7 +703,9 @@ func TestOpenWrap_handleEntrypointHook(t *testing.T) {
 					assert.Equal(t, tt.wantBody, result.Body)
 				}
 			}
-			assert.Equal(t, tt.want.ModuleContext, got.ModuleContext)
+			wantRctxAll, _ := getRequestCtx(tt.want.ModuleContext)
+			gotRctxAll, _ := getRequestCtx(got.ModuleContext)
+			assert.Equal(t, wantRctxAll, gotRctxAll)
 		})
 	}
 }
@@ -882,6 +884,33 @@ func TestGetEndpoint(t *testing.T) {
 			},
 			want: models.EndpointAppLovinMax,
 		},
+		{
+			name: "CloudX",
+			args: args{
+				path:   hookexecution.EndpointAuction,
+				source: "owsdk",
+				agent:  models.CloudXAgent,
+			},
+			want: models.EndpointCloudX,
+		},
+		{
+			name: "Pangle",
+			args: args{
+				path:   hookexecution.EndpointAuction,
+				source: "owsdk",
+				agent:  models.PangleAgent,
+			},
+			want: models.EndpointPangle,
+		},
+		{
+			name: "TradPlus",
+			args: args{
+				path:   hookexecution.EndpointAuction,
+				source: "owsdk",
+				agent:  models.TradPlusAgent,
+			},
+			want: models.EndpointTradPlus,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -922,6 +951,30 @@ func TestGetSendBurl(t *testing.T) {
 			args: args{
 				request:  []byte(`{}`),
 				endpoint: models.EndpointUnityLevelPlay,
+			},
+			want: true,
+		},
+		{
+			name: "CloudX endpoint should always return true",
+			args: args{
+				request:  []byte(`{}`),
+				endpoint: models.EndpointCloudX,
+			},
+			want: true,
+		},
+		{
+			name: "Pangle endpoint should always return true",
+			args: args{
+				request:  []byte(`{}`),
+				endpoint: models.EndpointPangle,
+			},
+			want: true,
+		},
+		{
+			name: "TradPlus endpoint should always return true",
+			args: args{
+				request:  []byte(`{}`),
+				endpoint: models.EndpointTradPlus,
 			},
 			want: true,
 		},

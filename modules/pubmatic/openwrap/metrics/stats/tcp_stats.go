@@ -5,8 +5,8 @@ import (
 	"time"
 
 	"github.com/golang/glog"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/metrics"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/models"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/metrics"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models"
 )
 
 type StatsTCP struct {
@@ -358,4 +358,4 @@ func (st *StatsTCP) RecordGeoLookupFailure(endpoint string)                     
 func (st *StatsTCP) RecordAPSSlotMappingReject(publisherID, slotUUID, reason string)             {}
 func (st *StatsTCP) RecordPartnerThrottledRequests(publisher, bidder, featureID string)          {}
 func (st *StatsTCP) RecordCountryLevelPartnerThrottledRequests(endpoint, bidder, country string) {}
-func (st *StatsTCP) RecordRequestWithSchainABTestEnabled()                                       {}
+func (st *StatsTCP) RecordRequestWithSchainNodeRemoved(endpoint string)                          {}

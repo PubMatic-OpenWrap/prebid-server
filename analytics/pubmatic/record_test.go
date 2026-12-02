@@ -4,9 +4,9 @@ import (
 	"testing"
 
 	"github.com/prebid/openrtb/v20/openrtb2"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/models"
-	"github.com/prebid/prebid-server/v3/openrtb_ext"
-	"github.com/prebid/prebid-server/v3/util/ptrutil"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models"
+	"github.com/prebid/prebid-server/v4/openrtb_ext"
+	"github.com/prebid/prebid-server/v4/util/ptrutil"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -34,6 +34,21 @@ func TestLogIntegrationType(t *testing.T) {
 		{
 			name:            "ulevelplay",
 			endpoint:        models.EndpointUnityLevelPlay,
+			integrationType: models.TypeSDK,
+		},
+		{
+			name:            "cloudx",
+			endpoint:        models.EndpointCloudX,
+			integrationType: models.TypeSDK,
+		},
+		{
+			name:            "pangle",
+			endpoint:        models.EndpointPangle,
+			integrationType: models.TypeSDK,
+		},
+		{
+			name:            "tradplus",
+			endpoint:        models.EndpointTradPlus,
 			integrationType: models.TypeSDK,
 		},
 		{

@@ -14,9 +14,9 @@ import (
 	"github.com/golang/glog"
 	"github.com/pkg/errors"
 	"github.com/prebid/openrtb/v20/openrtb2"
-	"github.com/prebid/prebid-server/v3/openrtb_ext"
-	"github.com/prebid/prebid-server/v3/usersync"
-	"github.com/prebid/prebid-server/v3/util/ptrutil"
+	"github.com/prebid/prebid-server/v4/openrtb_ext"
+	"github.com/prebid/prebid-server/v4/usersync"
+	"github.com/prebid/prebid-server/v4/util/ptrutil"
 )
 
 const (
@@ -261,6 +261,19 @@ func Atof(value string, decimalplaces int) (float64, error) {
 func IsPubmaticCorePartner(partnerName string) bool {
 	if partnerName == string(openrtb_ext.BidderPubmatic) || partnerName == BidderPubMaticSecondaryAlias {
 		return true
+	}
+	return false
+}
+
+// HasPubMaticPartner reports whether the profile has a server-side PubMatic or pubmatic2 partner.
+func HasPubMaticPartner(partnerConfigMap map[int]map[string]string) bool {
+	for id, cfg := range partnerConfigMap {
+		if id == VersionLevelConfigID || cfg[SERVER_SIDE_FLAG] != "1" {
+			continue
+		}
+		if IsPubmaticCorePartner(cfg[PREBID_PARTNER_NAME]) {
+			return true
+		}
 	}
 	return false
 }

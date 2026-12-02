@@ -419,6 +419,8 @@ const (
 
 	//constants for SDK features
 	CTAOVERLAY = "ctaoverlay"
+	// AppStatusSchemes is imp.ext.owsdk.appstatusschemes. The value is forwarded as sent by the client.
+	AppStatusSchemes = "appstatusschemes"
 )
 
 const (
@@ -502,6 +504,9 @@ const (
 	EndpointAppLovinMax    = "applovinmax"
 	EndpointGoogleSDK      = "googlesdk"
 	EndpointUnityLevelPlay = "ulevelplay"
+	EndpointCloudX         = "cloudx"
+	EndpointPangle         = "pangle"
+	EndpointTradPlus       = "tradplus"
 	EndpointAPS            = "aps"
 	EndpointGeo            = "geo"
 	EndpointInvalid        = "invalid"
@@ -625,11 +630,9 @@ const (
 const (
 	FeatureFSC                 = 1
 	FeatureTBF                 = 2
-	FeatureAMPMultiFormat      = 3
 	FeatureAnalyticsThrottle   = 4
 	FeatureMaxFloors           = 5
 	FeatureBidRecovery         = 6
-	FeatureApplovinMultiFloors = 7
 	FeatureImpCountingMethod   = 8
 	FeatureMBMFCountry         = 9
 	FeatureMBMFPublisher       = 10
@@ -647,6 +650,9 @@ const (
 	AppLovinMaxAgent          = "max"
 	GoogleSDKAgent            = "googlesdk"
 	UnityLevelPlayAgent       = "ulevelplay"
+	CloudXAgent               = "cloudx"
+	PangleAgent               = "pangle"
+	TradPlusAgent             = "tradplus"
 	ApsAgent                  = "aps"
 	TypeRewarded              = "rewarded"
 	SignalData                = "signaldata"

@@ -6,10 +6,10 @@ import (
 
 	"github.com/buger/jsonparser"
 	"github.com/prebid/openrtb/v20/openrtb2"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/models"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/models/adunitconfig"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/sdk/sdkutils"
-	"github.com/prebid/prebid-server/v3/openrtb_ext"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models/adunitconfig"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/sdk/sdkutils"
+	"github.com/prebid/prebid-server/v4/openrtb_ext"
 )
 
 func injectBannerTracker(rctx models.RequestCtx, tracker models.OWTracker, bid openrtb2.Bid, seat string, pixels []adunitconfig.UniversalPixel) (string, string) {
@@ -43,10 +43,16 @@ func appendUPixelinBanner(adm string, universalPixel []adunitconfig.UniversalPix
 	return adm
 }
 
-// TrackerWithOM checks for OM active condition
+// TrackerWithOM checks for OM active condition.
+// When true, CreateTrackers sets tracker ctm / InViewCountingFlag and InjectTrackers sets bid.ext.imp_ct_mthd=1.
 func trackerWithOM(rctx models.RequestCtx, prebidPartnerName string, dspID int, bidExt json.RawMessage, adformat string) bool {
 	if rctx.Platform != models.PLATFORM_APP || adformat != models.Banner {
 		return false
+	}
+
+	// APS always uses in-view impression counting for banner, regardless of DSP preference.
+	if rctx.Endpoint == models.EndpointAPS {
+		return true
 	}
 
 	// check for OM active for inview enabled publishers and performance DSPs, handle DV360 separately

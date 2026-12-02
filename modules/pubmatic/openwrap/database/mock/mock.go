@@ -8,9 +8,9 @@ import (
 	reflect "reflect"
 
 	gomock "github.com/golang/mock/gomock"
-	models "github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/models"
-	adpodconfig "github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/models/adpodconfig"
-	adunitconfig "github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/models/adunitconfig"
+	models "github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models"
+	adpodconfig "github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models/adpodconfig"
+	adunitconfig "github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models/adunitconfig"
 )
 
 // MockDatabase is a mock of Database interface.
@@ -97,10 +97,10 @@ func (mr *MockDatabaseMockRecorder) GetAppIntegrationPaths() *gomock.Call {
 }
 
 // GetAppSubIntegrationPaths mocks base method.
-func (m *MockDatabase) GetAppSubIntegrationPaths() (map[string]int, error) {
+func (m *MockDatabase) GetAppSubIntegrationPaths() (map[string]models.AppSubIntegrationPath, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "GetAppSubIntegrationPaths")
-	ret0, _ := ret[0].(map[string]int)
+	ret0, _ := ret[0].(map[string]models.AppSubIntegrationPath)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }

@@ -2,9 +2,9 @@ package cache
 
 import (
 	"github.com/prebid/openrtb/v20/openrtb2"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/models"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/models/adpodconfig"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/models/adunitconfig"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models/adpodconfig"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models/adunitconfig"
 )
 
 type Cache interface {
@@ -20,7 +20,7 @@ type Cache interface {
 	GetPublisherFeatureMap() (map[int]map[int]models.FeatureData, error)
 	GetProfileTypePlatforms() (map[string]int, error)
 	GetAppIntegrationPaths() (map[string]int, error)
-	GetAppSubIntegrationPaths() (map[string]int, error)
+	GetAppSubIntegrationPaths() (map[string]models.AppSubIntegrationPath, error)
 	GetGDPRCountryCodes() (models.HashSet, error)
 	GetProfileAdUnitMultiFloors() (models.ProfileAdUnitMultiFloors, error)
 	GetPerformanceDSPs() (map[int]struct{}, error)

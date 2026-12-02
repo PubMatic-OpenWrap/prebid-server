@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"time"
 
-	cfg "github.com/prebid/prebid-server/v3/config"
-	metrics_cfg "github.com/prebid/prebid-server/v3/metrics/config"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/config"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/metrics"
-	ow_prometheus "github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/metrics/prometheus"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/metrics/stats"
+	cfg "github.com/prebid/prebid-server/v4/config"
+	metrics_cfg "github.com/prebid/prebid-server/v4/metrics/config"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/config"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/metrics"
+	ow_prometheus "github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/metrics/prometheus"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/metrics/stats"
 	"github.com/prometheus/client_golang/prometheus"
 )
 
@@ -593,9 +593,9 @@ func (me *MultiMetricsEngine) RecordAPSSlotMappingReject(publisherID, slotUUID, 
 	}
 }
 
-// RecordRequestWithSchainABTestEnabled record request with schain removed
-func (me *MultiMetricsEngine) RecordRequestWithSchainABTestEnabled() {
+// RecordRequestWithSchainNodeRemoved records requests where a schain node is removed
+func (me *MultiMetricsEngine) RecordRequestWithSchainNodeRemoved(endpoint string) {
 	for _, thisME := range *me {
-		thisME.RecordRequestWithSchainABTestEnabled()
+		thisME.RecordRequestWithSchainNodeRemoved(endpoint)
 	}
 }

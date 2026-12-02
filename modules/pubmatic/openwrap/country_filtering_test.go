@@ -5,10 +5,10 @@ import (
 	"testing"
 
 	"github.com/golang/mock/gomock"
-	mock_cache "github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/cache/mock"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/config"
-	mock_metrics "github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/metrics/mock"
-	"github.com/prebid/prebid-server/v3/modules/pubmatic/openwrap/models"
+	mock_cache "github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/cache/mock"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/config"
+	mock_metrics "github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/metrics/mock"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -31,6 +31,21 @@ func TestShouldApplyCountryFilter(t *testing.T) {
 		{
 			name:     "EndpointUnityLevelPlay",
 			endpoint: models.EndpointUnityLevelPlay,
+			want:     true,
+		},
+		{
+			name:     "EndpointCloudX",
+			endpoint: models.EndpointCloudX,
+			want:     true,
+		},
+		{
+			name:     "EndpointPangle",
+			endpoint: models.EndpointPangle,
+			want:     true,
+		},
+		{
+			name:     "EndpointTradPlus",
+			endpoint: models.EndpointTradPlus,
 			want:     true,
 		},
 		{
