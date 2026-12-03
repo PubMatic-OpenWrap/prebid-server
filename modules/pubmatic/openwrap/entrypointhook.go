@@ -81,7 +81,8 @@ func (m OpenWrap) handleEntrypointHook(
 		return result, nil
 	}
 
-	originalRequestBody := payload.Body
+	// Clone: SDK handlers below rewrite payload.Body in place via jsonparser.Set.
+	originalRequestBody := bytes.Clone(payload.Body)
 
 	if endpoint == models.EndpointAppLovinMax {
 		rCtx.MetricsEngine = m.metricEngine
