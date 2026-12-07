@@ -176,8 +176,8 @@ func (a *Aps) modifyRequestWithSignalData(request *openrtb2.BidRequest, rctx *mo
 	updateUser(request, signalRequest.User)
 	updateSource(request, signalRequest.Source)
 
-	// Request Ext
-	request.Ext, _ = sdkutils.CopyPath(signalRequest.Ext, request.Ext, "wrapper", "clientconfig")
+	// Always send clientconfig=1. Do not read it from the signal wrapper.
+	request.Ext = sdkutils.SetClientConfig(request.Ext)
 
 	applyAdFormatModifications(request, signalRequest, adFormat, signalRequest.Ext)
 

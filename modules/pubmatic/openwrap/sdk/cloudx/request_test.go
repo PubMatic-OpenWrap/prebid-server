@@ -90,7 +90,7 @@ func TestModifyRequestWithCloudXParams(t *testing.T) {
 			name: "request with valid signal data",
 			requestBody: []byte(fmt.Sprintf(`{"id":"test","app":{"id":"app1"},"imp":[{"id":"1","ext":{"buyer_generated_request_data":%q}}]}`,
 				`{"id":"signal","app":{"name":"testapp"},"imp":[{"displaymanager":"unity","displaymanagerver":"1.0","clickbrowser":1,"video":{"mimes":["video/mp4"]}}]}`)),
-			expectedResponse: []byte(fmt.Sprintf(`{"id":"test","app":{"id":"app1","name":"testapp"},"imp":[{"id":"1","displaymanager":"unity","displaymanagerver":"1.0","clickbrowser":1,"secure":1,"video":{"mimes":["video/mp4"]},"ext":{"buyer_generated_request_data":%q}}]}`,
+			expectedResponse: []byte(fmt.Sprintf(`{"id":"test","app":{"id":"app1","name":"testapp"},"imp":[{"id":"1","displaymanager":"unity","displaymanagerver":"1.0","clickbrowser":1,"secure":1,"video":{"mimes":["video/mp4"]},"ext":{"buyer_generated_request_data":%q}}],"ext":{"wrapper":{"clientconfig":1}}}`,
 				`{"id":"signal","app":{"name":"testapp"},"imp":[{"displaymanager":"unity","displaymanagerver":"1.0","clickbrowser":1,"video":{"mimes":["video/mp4"]}}]}`)),
 			metricsSetup: func(m *mock_metrics.MockMetricsEngine) {},
 		},
@@ -222,6 +222,7 @@ func TestModifyRequestWithSignalData(t *testing.T) {
 					ID:  "1",
 					Ext: buyerSignalExt(`{"imp":[]}`),
 				}},
+				Ext: []byte(`{"wrapper":{"clientconfig":1}}`),
 			},
 		},
 		{
@@ -243,6 +244,7 @@ func TestModifyRequestWithSignalData(t *testing.T) {
 						Ext:   []byte(`{"reward":1}`),
 					},
 				}},
+				Ext: []byte(`{"wrapper":{"clientconfig":1}}`),
 			},
 		},
 		{

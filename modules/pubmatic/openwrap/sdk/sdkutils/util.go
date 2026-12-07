@@ -164,6 +164,21 @@ func mergeGeo(dst *openrtb2.Geo, src *openrtb2.Geo) *openrtb2.Geo {
 	return dst
 }
 
+// SetClientConfig writes wrapper.clientconfig as 1. The value is not read from the signal.
+func SetClientConfig(target []byte, path ...string) []byte {
+	if len(path) == 0 {
+		path = []string{"wrapper", "clientconfig"}
+	}
+	if len(target) == 0 {
+		target = []byte(`{}`)
+	}
+	updated, err := jsonparser.Set(target, []byte(`1`), path...)
+	if err != nil {
+		return target
+	}
+	return updated
+}
+
 func CopyPath(source []byte, target []byte, path ...string) ([]byte, error) {
 	if source == nil {
 		return target, nil
