@@ -505,6 +505,8 @@ const (
 	EndpointGoogleSDK      = "googlesdk"
 	EndpointUnityLevelPlay = "ulevelplay"
 	EndpointCloudX         = "cloudx"
+	EndpointPangle         = "pangle"
+	EndpointTradPlus       = "tradplus"
 	EndpointAPS            = "aps"
 
 	// Entrypoint hook phase labels for RecordEntrypointPhaseDuration.
@@ -655,6 +657,8 @@ const (
 	GoogleSDKAgent            = "googlesdk"
 	UnityLevelPlayAgent       = "ulevelplay"
 	CloudXAgent               = "cloudx"
+	PangleAgent               = "pangle"
+	TradPlusAgent             = "tradplus"
 	ApsAgent                  = "aps"
 	TypeRewarded              = "rewarded"
 	SignalData                = "signaldata"
