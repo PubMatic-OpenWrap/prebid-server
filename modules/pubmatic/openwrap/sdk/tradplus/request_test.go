@@ -90,7 +90,7 @@ func TestModifyRequestWithTradPlusParams(t *testing.T) {
 			name: "request with valid signal data",
 			requestBody: []byte(fmt.Sprintf(`{"id":"test","app":{"id":"app1","ext":{"token":%q}},"imp":[{"id":"1"}]}`,
 				`{"id":"signal","app":{"name":"testapp"},"imp":[{"displaymanager":"unity","displaymanagerver":"1.0","clickbrowser":1,"video":{"mimes":["video/mp4"]}}]}`)),
-			expectedResponse: []byte(fmt.Sprintf(`{"id":"test","app":{"id":"app1","name":"testapp","ext":{"token":%q}},"imp":[{"id":"1","displaymanager":"unity","displaymanagerver":"1.0","clickbrowser":1,"secure":1,"video":{"mimes":["video/mp4"]}}],"ext":{"wrapper":{"clientconfig":1}}}`,
+			expectedResponse: []byte(fmt.Sprintf(`{"id":"test","app":{"id":"app1","name":"testapp","ext":{"token":%q}},"imp":[{"id":"1","displaymanager":"unity","displaymanagerver":"1.0","clickbrowser":1,"secure":1,"video":{"mimes":["video/mp4"]}}]}`,
 				`{"id":"signal","app":{"name":"testapp"},"imp":[{"displaymanager":"unity","displaymanagerver":"1.0","clickbrowser":1,"video":{"mimes":["video/mp4"]}}]}`)),
 			metricsSetup: func(m *mock_metrics.MockMetricsEngine) {},
 		},
@@ -208,7 +208,6 @@ func TestModifyRequestWithSignalData(t *testing.T) {
 				Imp: []openrtb2.Imp{{
 					ID: "1",
 				}},
-				Ext: []byte(`{"wrapper":{"clientconfig":1}}`),
 			},
 		},
 		{
@@ -230,7 +229,6 @@ func TestModifyRequestWithSignalData(t *testing.T) {
 						Ext:   []byte(`{"reward":1}`),
 					},
 				}},
-				Ext: []byte(`{"wrapper":{"clientconfig":1}}`),
 			},
 		},
 		{
@@ -298,7 +296,6 @@ func TestModifyRequestWithSignalData(t *testing.T) {
 				Source: &openrtb2.Source{
 					Ext: []byte(`{"omidpn":"test","omidpv":"1.0"}`),
 				},
-				Ext: []byte(`{"wrapper":{"clientconfig":1}}`),
 			},
 		},
 	}

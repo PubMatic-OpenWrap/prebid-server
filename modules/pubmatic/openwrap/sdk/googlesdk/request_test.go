@@ -1621,9 +1621,6 @@ func TestModifyRequestWithGoogleSDKParams(t *testing.T) {
 									}
 								}
 							}
-						},
-						"wrapper": {
-							"clientconfig": 1
 						}
 					}
 				}`,
@@ -1883,9 +1880,6 @@ func TestModifyRequestWithGoogleSDKParams(t *testing.T) {
 									}
 								}
 							}
-						},
-						"wrapper": {
-							"clientconfig": 1
 						}
 					}
 				}`,
@@ -2365,7 +2359,7 @@ func TestModifyRequestWithSignalData(t *testing.T) {
 				User: &openrtb2.User{
 					Ext: []byte(`{"sessionduration":3600,"impdepth":5}`),
 				},
-				Ext: []byte(`{"wrapper":{"clientconfig":1}}`),
+				Ext: []byte(`{}`),
 			},
 		},
 		{
@@ -2403,7 +2397,7 @@ func TestModifyRequestWithSignalData(t *testing.T) {
 				Regs:   &openrtb2.Regs{Ext: []byte(`{"dsa":{"dsarequired":false}}`)},
 				Source: &openrtb2.Source{Ext: []byte(`{"omidpn":"keep"}`)},
 				User:   &openrtb2.User{Ext: []byte(`{"existing":1}`)},
-				Ext:    []byte(`{"existing":"yes","wrapper":{"clientconfig":1}}`),
+				Ext:    []byte(`{"existing":"yes"}`),
 			},
 		},
 		{
@@ -2417,7 +2411,7 @@ func TestModifyRequestWithSignalData(t *testing.T) {
 				},
 			},
 			expected: &openrtb2.BidRequest{
-				Ext: []byte(`{"existing":"yes","wrapper":{"clientconfig":1}}`),
+				Ext: []byte(`{"existing":"yes"}`),
 			},
 		},
 	}

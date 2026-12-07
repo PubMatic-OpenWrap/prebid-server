@@ -345,9 +345,6 @@ func modifyRequestWithSignalData(request *openrtb2.BidRequest, signalData *openr
 	modifyRegs(request, signalData.Regs)
 	modifySource(request, signalData.Source)
 	modifyUser(request, signalData.User)
-
-	// Always send clientconfig=1. Do not read it from the signal wrapper.
-	request.Ext = sdkutils.SetClientConfig(request.Ext)
 }
 
 func modifyUser(request *openrtb2.BidRequest, signalUser *openrtb2.User) {

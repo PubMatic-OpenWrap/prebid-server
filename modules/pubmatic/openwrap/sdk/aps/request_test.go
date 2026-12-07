@@ -73,21 +73,21 @@ func TestModifyRequestWithAPSParams(t *testing.T) {
 		{
 			name:             "s2s_request_exp_preserved_when_signal_has_no_exp",
 			requestBody:      []byte(fmt.Sprintf(`{"id":"r1","imp":[{"id":"i1","tagid":"t1","exp":120,"banner":{"w":300,"h":250}}],"app":{"publisher":{"id":"pub"}},"user":{"buyeruid":%q}}`, validSig)),
-			expectedResponse: []byte(`{"id":"r1","imp":[{"id":"i1","displaymanager":"dm","displaymanagerver":"2.0.0","tagid":"t1","exp":120,"banner":{"w":300,"h":250},"video":{"w":300,"h":250,"mimes":null,"companionad":[{}]},"secure":1,"ext":{"skadn":{"versions":["v1"]},"owsdk":{"x":1}}}],"app":{"name":"SignalApp","publisher":{"id":"pub"}},"device":{"ua":"Mozilla"},"user":{},"ext":{"wrapper":{"clientconfig":1}}}`),
+			expectedResponse: []byte(`{"id":"r1","imp":[{"id":"i1","displaymanager":"dm","displaymanagerver":"2.0.0","tagid":"t1","exp":120,"banner":{"w":300,"h":250},"video":{"w":300,"h":250,"mimes":null,"companionad":[{}]},"secure":1,"ext":{"skadn":{"versions":["v1"]},"owsdk":{"x":1}}}],"app":{"name":"SignalApp","publisher":{"id":"pub"}},"device":{"ua":"Mozilla"},"user":{}}`),
 		},
 		{
 			name: "s2s_banner_without_exp_sets_600_ignores_signal_exp",
 			requestBody: []byte(fmt.Sprintf(`{"id":"r1","imp":[{"id":"i1","tagid":"t1","banner":{"w":300,"h":250}}],"app":{"publisher":{"id":"pub"}},"user":{"buyeruid":%q}}`, mustMarshalSignalBidRequest(t, &openrtb2.BidRequest{
 				Imp: []openrtb2.Imp{{ID: "1", Exp: 3600, Banner: &openrtb2.Banner{W: ptrutil.ToPtr[int64](300)}}},
 			}))),
-			expectedResponse: []byte(`{"id":"r1","imp":[{"id":"i1","tagid":"t1","exp":600,"banner":{"w":300,"h":250},"video":{"w":300,"h":250,"mimes":null,"companionad":[{}]},"secure":1}],"app":{"publisher":{"id":"pub"}},"user":{},"ext":{"wrapper":{"clientconfig":1}}}`),
+			expectedResponse: []byte(`{"id":"r1","imp":[{"id":"i1","tagid":"t1","exp":600,"banner":{"w":300,"h":250},"video":{"w":300,"h":250,"mimes":null,"companionad":[{}]},"secure":1}],"app":{"publisher":{"id":"pub"}},"user":{}}`),
 		},
 		{
 			name: "s2s_banner_without_exp_sets_600_before_signal_adds_video",
 			requestBody: []byte(fmt.Sprintf(`{"id":"r1","imp":[{"id":"i1","tagid":"t1","banner":{"w":300,"h":250}}],"app":{"publisher":{"id":"pub"}},"user":{"buyeruid":%q}}`, mustMarshalSignalBidRequest(t, &openrtb2.BidRequest{
 				Imp: []openrtb2.Imp{{ID: "1", Video: &openrtb2.Video{MIMEs: []string{"video/mp4"}}}},
 			}))),
-			expectedResponse: []byte(`{"id":"r1","imp":[{"id":"i1","tagid":"t1","exp":600,"banner":{"w":300,"h":250},"video":{"mimes":["video/mp4"],"w":300,"h":250,"companionad":[{}]},"secure":1}],"app":{"publisher":{"id":"pub"}},"user":{},"ext":{"wrapper":{"clientconfig":1}}}`),
+			expectedResponse: []byte(`{"id":"r1","imp":[{"id":"i1","tagid":"t1","exp":600,"banner":{"w":300,"h":250},"video":{"mimes":["video/mp4"],"w":300,"h":250,"companionad":[{}]},"secure":1}],"app":{"publisher":{"id":"pub"}},"user":{}}`),
 		},
 		{
 			name:        "missing_signal_records_metric",
@@ -108,22 +108,22 @@ func TestModifyRequestWithAPSParams(t *testing.T) {
 		{
 			name:             "valid_signal_merges_impression_app_and_device_from_signal",
 			requestBody:      []byte(fmt.Sprintf(`{"id":"base","imp":[{"id":"i1","tagid":"t1","ext":{}}],"app":{"publisher":{"id":"pubx"}},"device":{"ua":"orig"},"ext":{"prebid":{"bidderparams":{"pubmatic":{"wrapper":{"profileid":100}}}}},"user":{"buyeruid":%q}}`, validSig)),
-			expectedResponse: []byte(`{"id":"base","imp":[{"id":"i1","displaymanager":"dm","displaymanagerver":"2.0.0","tagid":"t1","secure":1,"ext":{"skadn":{"versions":["v1"]},"owsdk":{"x":1}}}],"app":{"name":"SignalApp","publisher":{"id":"pubx"}},"device":{"ua":"Mozilla"},"user":{},"ext":{"prebid":{"bidderparams":{"pubmatic":{"wrapper":{"profileid":100}}}},"wrapper":{"clientconfig":1}}}`),
+			expectedResponse: []byte(`{"id":"base","imp":[{"id":"i1","displaymanager":"dm","displaymanagerver":"2.0.0","tagid":"t1","secure":1,"ext":{"skadn":{"versions":["v1"]},"owsdk":{"x":1}}}],"app":{"name":"SignalApp","publisher":{"id":"pubx"}},"device":{"ua":"Mozilla"},"user":{},"ext":{"prebid":{"bidderparams":{"pubmatic":{"wrapper":{"profileid":100}}}}}}`),
 		},
 		{
 			name:             "interstitial_request_sets_instl_from_ad_format",
 			requestBody:      []byte(fmt.Sprintf(`{"id":"base","imp":[{"id":"i1","tagid":"t1","instl":1,"ext":{}}],"app":{"publisher":{"id":"pubx"}},"device":{"ua":"orig"},"ext":{"prebid":{"bidderparams":{"pubmatic":{"wrapper":{"profileid":100}}}}},"user":{"buyeruid":%q}}`, validSig)),
-			expectedResponse: []byte(`{"id":"base","imp":[{"id":"i1","displaymanager":"dm","displaymanagerver":"2.0.0","instl":1,"tagid":"t1","secure":1,"ext":{"skadn":{"versions":["v1"]},"owsdk":{"x":1}}}],"app":{"name":"SignalApp","publisher":{"id":"pubx"}},"device":{"ua":"Mozilla"},"user":{},"ext":{"prebid":{"bidderparams":{"pubmatic":{"wrapper":{"profileid":100}}}},"wrapper":{"clientconfig":1}}}`),
+			expectedResponse: []byte(`{"id":"base","imp":[{"id":"i1","displaymanager":"dm","displaymanagerver":"2.0.0","instl":1,"tagid":"t1","secure":1,"ext":{"skadn":{"versions":["v1"]},"owsdk":{"x":1}}}],"app":{"name":"SignalApp","publisher":{"id":"pubx"}},"device":{"ua":"Mozilla"},"user":{},"ext":{"prebid":{"bidderparams":{"pubmatic":{"wrapper":{"profileid":100}}}}}}`),
 		},
 		{
 			name:             "rewarded_request_sets_instl_from_ad_format",
 			requestBody:      []byte(fmt.Sprintf(`{"id":"base","imp":[{"id":"i1","tagid":"t1","rwdd":1,"video":{"ext":{"videotype":"rewarded"}},"ext":{}}],"app":{"publisher":{"id":"pubx"}},"device":{"ua":"orig"},"ext":{"prebid":{"bidderparams":{"pubmatic":{"wrapper":{"profileid":100}}}}},"user":{"buyeruid":%q}}`, validSig)),
-			expectedResponse: []byte(`{"id":"base","imp":[{"id":"i1","displaymanager":"dm","displaymanagerver":"2.0.0","instl":1,"tagid":"t1","exp":3600,"secure":1,"rwdd":1,"video":{"ext":{"videotype":"rewarded"},"mimes":null},"ext":{"skadn":{"versions":["v1"]},"owsdk":{"x":1}}}],"app":{"name":"SignalApp","publisher":{"id":"pubx"}},"device":{"ua":"Mozilla"},"user":{},"ext":{"prebid":{"bidderparams":{"pubmatic":{"wrapper":{"profileid":100}}}},"wrapper":{"clientconfig":1}}}`),
+			expectedResponse: []byte(`{"id":"base","imp":[{"id":"i1","displaymanager":"dm","displaymanagerver":"2.0.0","instl":1,"tagid":"t1","exp":3600,"secure":1,"rwdd":1,"video":{"ext":{"videotype":"rewarded"},"mimes":null},"ext":{"skadn":{"versions":["v1"]},"owsdk":{"x":1}}}],"app":{"name":"SignalApp","publisher":{"id":"pubx"}},"device":{"ua":"Mozilla"},"user":{},"ext":{"prebid":{"bidderparams":{"pubmatic":{"wrapper":{"profileid":100}}}}}}`),
 		},
 		{
 			name:             "banner_request_clears_instl_from_ad_format",
 			requestBody:      []byte(fmt.Sprintf(`{"id":"base","imp":[{"id":"i1","tagid":"t1","banner":{"w":728,"h":90},"ext":{}}],"app":{"publisher":{"id":"pubx"}},"device":{"ua":"orig"},"ext":{"prebid":{"bidderparams":{"pubmatic":{"wrapper":{"profileid":100}}}}},"user":{"buyeruid":%q}}`, validSig)),
-			expectedResponse: []byte(`{"id":"base","imp":[{"id":"i1","displaymanager":"dm","displaymanagerver":"2.0.0","tagid":"t1","exp":600,"secure":1,"banner":{"w":728,"h":90},"ext":{"skadn":{"versions":["v1"]},"owsdk":{"x":1}}}],"app":{"name":"SignalApp","publisher":{"id":"pubx"}},"device":{"ua":"Mozilla"},"user":{},"ext":{"prebid":{"bidderparams":{"pubmatic":{"wrapper":{"profileid":100}}}},"wrapper":{"clientconfig":1}}}`),
+			expectedResponse: []byte(`{"id":"base","imp":[{"id":"i1","displaymanager":"dm","displaymanagerver":"2.0.0","tagid":"t1","exp":600,"secure":1,"banner":{"w":728,"h":90},"ext":{"skadn":{"versions":["v1"]},"owsdk":{"x":1}}}],"app":{"name":"SignalApp","publisher":{"id":"pubx"}},"device":{"ua":"Mozilla"},"user":{},"ext":{"prebid":{"bidderparams":{"pubmatic":{"wrapper":{"profileid":100}}}}}}`),
 		},
 		{
 			name:        "mrec_banner_only_applies_banner_fields_to_final_video",
@@ -136,7 +136,7 @@ func TestModifyRequestWithAPSParams(t *testing.T) {
 				Device: &openrtb2.Device{UA: "Mozilla"},
 				App:    &openrtb2.App{Name: "SignalApp"},
 			},
-			expectedResponse: []byte(`{"id":"r1","imp":[{"id":"i1","tagid":"t1","exp":600,"banner":{"w":300,"h":250,"format":[{"w":300,"h":250}]},"video":{"mimes":["video/mp4","video/webm"],"w":300,"h":250,"companionad":[{"format":[{"w":300,"h":250}]}]},"secure":1}],"app":{"name":"SignalApp","publisher":{"id":"pub"}},"device":{"ua":"Mozilla"},"user":{},"ext":{"wrapper":{"clientconfig":1}}}`),
+			expectedResponse: []byte(`{"id":"r1","imp":[{"id":"i1","tagid":"t1","exp":600,"banner":{"w":300,"h":250,"format":[{"w":300,"h":250}]},"video":{"mimes":["video/mp4","video/webm"],"w":300,"h":250,"companionad":[{"format":[{"w":300,"h":250}]}]},"secure":1}],"app":{"name":"SignalApp","publisher":{"id":"pub"}},"device":{"ua":"Mozilla"},"user":{}}`),
 		},
 		{
 			name:        "interstitial_banner_only_applies_banner_fields_to_final_video",
@@ -149,7 +149,7 @@ func TestModifyRequestWithAPSParams(t *testing.T) {
 				Device: &openrtb2.Device{UA: "Mozilla"},
 				App:    &openrtb2.App{Name: "SignalApp"},
 			},
-			expectedResponse: []byte(`{"id":"r1","imp":[{"id":"i1","instl":1,"tagid":"t1","exp":600,"banner":{"w":320,"h":480,"format":[{"w":320,"h":480}]},"video":{"mimes":["video/mp4"],"w":320,"h":480,"companionad":[{"format":[{"w":320,"h":480}]}]},"secure":1}],"app":{"name":"SignalApp","publisher":{"id":"pub"}},"device":{"ua":"Mozilla"},"user":{},"ext":{"wrapper":{"clientconfig":1}}}`),
+			expectedResponse: []byte(`{"id":"r1","imp":[{"id":"i1","instl":1,"tagid":"t1","exp":600,"banner":{"w":320,"h":480,"format":[{"w":320,"h":480}]},"video":{"mimes":["video/mp4"],"w":320,"h":480,"companionad":[{"format":[{"w":320,"h":480}]}]},"secure":1}],"app":{"name":"SignalApp","publisher":{"id":"pub"}},"device":{"ua":"Mozilla"},"user":{}}`),
 		},
 		{
 			name:        "rewarded_banner_only_creates_video_from_aps_banner",
@@ -162,7 +162,7 @@ func TestModifyRequestWithAPSParams(t *testing.T) {
 				Device: &openrtb2.Device{UA: "Mozilla"},
 				App:    &openrtb2.App{Name: "SignalApp"},
 			},
-			expectedResponse: []byte(`{"id":"r1","imp":[{"id":"i1","instl":1,"tagid":"t1","exp":600,"rwdd":1,"banner":{"w":320,"h":480,"format":[{"w":320,"h":480}]},"video":{"mimes":["video/mp4","video/webm"],"w":320,"h":480,"companionad":[{"format":[{"w":320,"h":480}]}]},"secure":1}],"app":{"name":"SignalApp","publisher":{"id":"pub"}},"device":{"ua":"Mozilla"},"user":{},"ext":{"wrapper":{"clientconfig":1}}}`),
+			expectedResponse: []byte(`{"id":"r1","imp":[{"id":"i1","instl":1,"tagid":"t1","exp":600,"rwdd":1,"banner":{"w":320,"h":480,"format":[{"w":320,"h":480}]},"video":{"mimes":["video/mp4","video/webm"],"w":320,"h":480,"companionad":[{"format":[{"w":320,"h":480}]}]},"secure":1}],"app":{"name":"SignalApp","publisher":{"id":"pub"}},"device":{"ua":"Mozilla"},"user":{}}`),
 		},
 		{
 			name:        "mrec_video_only_applies_video_fields_to_final_banner",
@@ -179,7 +179,7 @@ func TestModifyRequestWithAPSParams(t *testing.T) {
 				Device: &openrtb2.Device{UA: "Mozilla"},
 				App:    &openrtb2.App{Name: "SignalApp"},
 			},
-			expectedResponse: []byte(`{"id":"r1","imp":[{"id":"i1","tagid":"t1","exp":3600,"banner":{"w":300,"h":250,"format":[{"w":300,"h":250}],"mimes":["image/jpeg","image/png"],"api":[5,6]},"video":{"mimes":["video/mp4","video/webm"],"w":300,"h":250,"companionad":[{"format":[{"w":300,"h":250}]}]},"secure":1}],"app":{"name":"SignalApp","publisher":{"id":"pub"}},"device":{"ua":"Mozilla"},"user":{},"ext":{"wrapper":{"clientconfig":1}}}`),
+			expectedResponse: []byte(`{"id":"r1","imp":[{"id":"i1","tagid":"t1","exp":3600,"banner":{"w":300,"h":250,"format":[{"w":300,"h":250}],"mimes":["image/jpeg","image/png"],"api":[5,6]},"video":{"mimes":["video/mp4","video/webm"],"w":300,"h":250,"companionad":[{"format":[{"w":300,"h":250}]}]},"secure":1}],"app":{"name":"SignalApp","publisher":{"id":"pub"}},"device":{"ua":"Mozilla"},"user":{}}`),
 		},
 		{
 			name:        "interstitial_video_only_applies_video_fields_to_final_banner",
@@ -192,7 +192,7 @@ func TestModifyRequestWithAPSParams(t *testing.T) {
 				Device: &openrtb2.Device{UA: "Mozilla"},
 				App:    &openrtb2.App{Name: "SignalApp"},
 			},
-			expectedResponse: []byte(`{"id":"r1","imp":[{"id":"i1","instl":1,"tagid":"t1","exp":3600,"banner":{"w":320,"h":480,"format":[{"w":320,"h":480}]},"video":{"mimes":["video/mp4"],"w":320,"h":480,"companionad":[{"format":[{"w":320,"h":480}]}]},"secure":1}],"app":{"name":"SignalApp","publisher":{"id":"pub"}},"device":{"ua":"Mozilla"},"user":{},"ext":{"wrapper":{"clientconfig":1}}}`),
+			expectedResponse: []byte(`{"id":"r1","imp":[{"id":"i1","instl":1,"tagid":"t1","exp":3600,"banner":{"w":320,"h":480,"format":[{"w":320,"h":480}]},"video":{"mimes":["video/mp4"],"w":320,"h":480,"companionad":[{"format":[{"w":320,"h":480}]}]},"secure":1}],"app":{"name":"SignalApp","publisher":{"id":"pub"}},"device":{"ua":"Mozilla"},"user":{}}`),
 		},
 		{
 			name:        "video_battr_preserved_when_signal_has_video",
@@ -206,7 +206,7 @@ func TestModifyRequestWithAPSParams(t *testing.T) {
 				Device: &openrtb2.Device{UA: "Mozilla"},
 				App:    &openrtb2.App{Name: "SignalApp"},
 			},
-			expectedResponse: []byte(`{"id":"r1","imp":[{"id":"i1","tagid":"t1","exp":3600,"video":{"battr":[1,2],"mimes":["video/mp4","video/webm"]},"secure":1}],"app":{"name":"SignalApp","publisher":{"id":"pub"}},"device":{"ua":"Mozilla"},"user":{},"ext":{"wrapper":{"clientconfig":1}}}`),
+			expectedResponse: []byte(`{"id":"r1","imp":[{"id":"i1","tagid":"t1","exp":3600,"video":{"battr":[1,2],"mimes":["video/mp4","video/webm"]},"secure":1}],"app":{"name":"SignalApp","publisher":{"id":"pub"}},"device":{"ua":"Mozilla"},"user":{}}`),
 		},
 	}
 

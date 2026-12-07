@@ -31,7 +31,6 @@ func getSignalData(requestBody []byte, rctx models.RequestCtx) *openrtb2.BidRequ
 }
 
 func addSignalDataInRequest(signalData *openrtb2.BidRequest, maxRequest *openrtb2.BidRequest) {
-	updateRequestWrapper(maxRequest)
 	updateImpression(signalData.Imp, maxRequest.Imp)
 	updateDevice(signalData.Device, maxRequest)
 	updateApp(signalData.App, maxRequest)
@@ -175,11 +174,6 @@ func updateUser(signalUser *openrtb2.User, maxRequest *openrtb2.BidRequest) {
 	}
 	// Pass user.ext from signal to the shared request for all bidders (ALMAX integration).
 	maxRequest.User.Ext = sdkutils.SetIfKeysExists(signalUser.Ext, maxRequest.User.Ext, "consent", "eids", "sessionduration", "impdepth", "lastadomain")
-}
-
-func updateRequestWrapper(maxRequest *openrtb2.BidRequest) {
-	// Always send clientconfig=1. Do not read it from the signal wrapper.
-	maxRequest.Ext = sdkutils.SetClientConfig(maxRequest.Ext, "prebid", "bidderparams", "pubmatic", "wrapper", "clientconfig")
 }
 
 // updateAppLovinMaxRequest merges Max signal into the request. rctx is a pointer so the decoded

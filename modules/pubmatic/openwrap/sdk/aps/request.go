@@ -176,9 +176,6 @@ func (a *Aps) modifyRequestWithSignalData(request *openrtb2.BidRequest, rctx *mo
 	updateUser(request, signalRequest.User)
 	updateSource(request, signalRequest.Source)
 
-	// Always send clientconfig=1. Do not read it from the signal wrapper.
-	request.Ext = sdkutils.SetClientConfig(request.Ext)
-
 	applyAdFormatModifications(request, signalRequest, adFormat, signalRequest.Ext)
 
 	// Embedded signal lives in buyeruid; merged device/app/imp/user/source/regs stay—do not forward raw JSON to partners.

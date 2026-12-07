@@ -117,9 +117,6 @@ func (l *Pangle) modifyRequestWithSignalData(request *openrtb2.BidRequest, rctx 
 	modifyDevice(request, signal.Device)
 	modifyUser(request, signal.User)
 	modifySource(request, signal.Source)
-
-	// Always send clientconfig=1. Do not read it from the signal wrapper.
-	request.Ext = sdkutils.SetClientConfig(request.Ext)
 }
 
 func modifyBanner(requestBanner *openrtb2.Banner, signalBanner *openrtb2.Banner) {
