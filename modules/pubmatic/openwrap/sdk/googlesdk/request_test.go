@@ -2359,7 +2359,7 @@ func TestModifyRequestWithSignalData(t *testing.T) {
 				User: &openrtb2.User{
 					Ext: []byte(`{"sessionduration":3600,"impdepth":5}`),
 				},
-				Ext: []byte(`{"wrapper":{"clientconfig":{"foo":"bar"}}}`),
+				Ext: []byte(`{}`),
 			},
 		},
 		{
@@ -2411,7 +2411,7 @@ func TestModifyRequestWithSignalData(t *testing.T) {
 				},
 			},
 			expected: &openrtb2.BidRequest{
-				Ext: []byte(`{"existing":"yes","wrapper":{"clientconfig":{"foo":"bar"}}}`),
+				Ext: []byte(`{"existing":"yes"}`),
 			},
 		},
 	}

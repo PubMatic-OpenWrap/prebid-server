@@ -176,9 +176,6 @@ func (a *Aps) modifyRequestWithSignalData(request *openrtb2.BidRequest, rctx *mo
 	updateUser(request, signalRequest.User)
 	updateSource(request, signalRequest.Source)
 
-	// Request Ext
-	request.Ext, _ = sdkutils.CopyPath(signalRequest.Ext, request.Ext, "wrapper", "clientconfig")
-
 	applyAdFormatModifications(request, signalRequest, adFormat, signalRequest.Ext)
 
 	// Embedded signal lives in buyeruid; merged device/app/imp/user/source/regs stay—do not forward raw JSON to partners.
