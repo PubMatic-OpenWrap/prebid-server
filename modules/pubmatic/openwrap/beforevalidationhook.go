@@ -32,7 +32,6 @@ import (
 	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models"
 	modelsAdunitConfig "github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models/adunitconfig"
 	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models/nbr"
-	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/ortb"
 	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/sdk/googlesdk"
 	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/sdk/sdkutils"
 	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/utils"
@@ -84,6 +83,9 @@ func (m OpenWrap) handleBeforeValidationHook(
 	logHookBidRequest("hook_start", rCtx, payload.BidRequest, 0)
 
 	defer func() {
+		// Scratch only for the imp×partner loop; drop before persisting RequestCtx for
+		// response/analytics so partner slot maps are not retained for the request lifetime.
+		rCtx.PartnerSlotMeta = nil
 		setRequestCtx(moduleCtx.ModuleContext, rCtx)
 
 		// Log at the end of the hook with updated bidRequest
@@ -356,8 +358,13 @@ func (m OpenWrap) handleBeforeValidationHook(
 
 	aliasgvlids := make(map[string]uint16)
 	rCtx.MultiFloors = make(map[string]*models.MultiFloors)
-	// Allocate so getSlotMeta can lazily cache per-partner slotMap/slotMappingInfo once per request.
-	rCtx.PartnerSlotMeta = make(map[int]models.PartnerSlotMeta, len(auctionPartners))
+	// Scratch map only when multiple imps can reuse per-partner fetches. Single-imp
+	// auctions call Prepare* once per partner, so the map would only add lookup/insert
+	// overhead; ensurePartnerSlotMeta already supports a nil map. Cleared after the
+	// imp loop / in defer before setRequestCtx.
+	if len(payload.BidRequest.Imp) > 1 {
+		rCtx.PartnerSlotMeta = make(map[int]models.PartnerSlotMeta, len(auctionPartners))
+	}
 
 	impLoopStart := time.Now()
 	var partnerParamsDur time.Duration
@@ -658,7 +665,7 @@ func (m OpenWrap) handleBeforeValidationHook(
 			BidFloorCur:         imp.BidFloorCur,
 			Type:                slotType,
 			IsBanner:            imp.Banner != nil,
-			Banner:              bannerForImpCtx(imp.Banner, bannerAdUnitCtx),
+			IsMRECBanner:        isMRECBannerSize(imp.Banner),
 			Video:               imp.Video,
 			Native:              imp.Native,
 			IncomingSlots:       incomingSlots,
@@ -681,6 +688,7 @@ func (m OpenWrap) handleBeforeValidationHook(
 			NativeAdUnitCtx:     nativeAdUnitCtx,
 		}
 	} // for(imp
+	rCtx.PartnerSlotMeta = nil
 	m.metricEngine.RecordPreProcessingPhaseTime(rCtx.PubIDStr, metrics.PreProcessPhaseImpLoop, int(time.Since(impLoopStart).Milliseconds()))
 	m.metricEngine.RecordPreProcessingPhaseTime(rCtx.PubIDStr, metrics.PreProcessPhasePartnerParams, int(partnerParamsDur.Milliseconds()))
 
@@ -1160,34 +1168,12 @@ func (m *OpenWrap) applyBannerAdUnitConfig(rCtx models.RequestCtx, imp *openrtb2
 	}
 }
 
-// bannerForImpCtx deep-copies banner only when adunit config disables the imp or
-// supplies size overrides that may mutate the shared banner object later.
-func bannerForImpCtx(banner *openrtb2.Banner, bannerAdUnitCtx models.AdUnitCtx) *openrtb2.Banner {
-	if banner == nil {
-		return nil
-	}
-	if bannerNeedsDeepCopy(bannerAdUnitCtx) {
-		return ortb.DeepCopyImpBanner(banner)
-	}
-	return banner
-}
-
-func bannerNeedsDeepCopy(bannerAdUnitCtx models.AdUnitCtx) bool {
-	cfg := bannerAdUnitCtx.AppliedSlotAdUnitConfig
-	if cfg == nil || cfg.Banner == nil {
+// isMRECBannerSize is true when banner W and H are both set and exactly 300×250.
+func isMRECBannerSize(banner *openrtb2.Banner) bool {
+	if banner == nil || banner.W == nil || banner.H == nil {
 		return false
 	}
-	if cfg.Banner.Enabled != nil && !*cfg.Banner.Enabled {
-		return true
-	}
-	return bannerConfigModifiesSizes(cfg.Banner)
-}
-
-func bannerConfigModifiesSizes(bannerCfg *modelsAdunitConfig.Banner) bool {
-	if bannerCfg == nil || bannerCfg.Config == nil {
-		return false
-	}
-	return bannerCfg.Config.W != nil || bannerCfg.Config.H != nil || len(bannerCfg.Config.Format) > 0
+	return *banner.W == MRECWidth && *banner.H == MRECHeight
 }
 
 // shouldRecordPlatformPublisherPartnerReqStats samples high-cardinality partner req metrics.

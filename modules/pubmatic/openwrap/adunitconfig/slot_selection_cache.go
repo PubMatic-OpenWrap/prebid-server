@@ -9,6 +9,12 @@ import (
 
 // SlotSelectionCache deduplicates selectSlot calls for a single impression across
 // banner/video/native updaters. Size-independent config patterns share one result.
+//
+// Overlapping regex rules: getRegexMatch returns the first match from an unordered
+// Config map, so which rule wins can vary across independent selectSlot calls.
+// Caching intentionally reuses that first choice for later media lookups on the
+// same impression (e.g. ^slot- vs ^slot-home$ both matching "slot-home") so
+// banner/video/native see the same AdConfig rather than re-rolling the map walk.
 type SlotSelectionCache struct {
 	results map[[2]int64]slotSelection
 }

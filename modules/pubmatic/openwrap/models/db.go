@@ -21,13 +21,13 @@ type SlotMappingInfo struct {
 }
 
 // PartnerSlotMeta holds per-partner slot mapping data fetched once per request.
-// SkipLookups is set for PubMatic test=2 where mappings are not read from cache.
-// Fetched is true after PrefetchPartnerSlotMeta has populated this entry.
+// Presence in RequestCtx.PartnerSlotMeta means the partner was already prefetched
+// (including a cached miss with nil SlotMap). SkipLookups is set for PubMatic
+// test=2 so slot names are still generated without reading mappings from cache.
 type PartnerSlotMeta struct {
 	SlotMap         map[string]SlotMapping
 	SlotMappingInfo SlotMappingInfo
 	SkipLookups     bool
-	Fetched         bool
 }
 
 type SlotInfo struct {

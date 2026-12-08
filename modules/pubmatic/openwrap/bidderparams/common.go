@@ -34,25 +34,25 @@ var ignoreKeys = map[string]bool{
 func PrefetchPartnerSlotMeta(rctx models.RequestCtx, cache cache.Cache, partnerID int) models.PartnerSlotMeta {
 	// don't read mappings from cache in case of test=2 for PubMatic
 	if rctx.IsTestRequest == models.TestValueTwo && rctx.PartnerConfigMap[partnerID][models.BidderCode] == models.BidderPubMatic {
-		return models.PartnerSlotMeta{SkipLookups: true, Fetched: true}
+		return models.PartnerSlotMeta{SkipLookups: true}
 	}
 	slotMap := cache.GetMappingsFromCacheV25(rctx, partnerID)
 	if slotMap == nil {
-		return models.PartnerSlotMeta{Fetched: true}
+		return models.PartnerSlotMeta{}
 	}
 	return models.PartnerSlotMeta{
 		SlotMap:         slotMap,
 		SlotMappingInfo: cache.GetSlotToHashValueMapFromCacheV25(rctx, partnerID),
-		Fetched:         true,
 	}
 }
 
 // ensurePartnerSlotMeta returns cached partner slot metadata, fetching once per partner when
-// RequestCtx.PartnerSlotMeta is allocated. When the map is nil, falls back to a one-off prefetch
-// (unit-test path) without request-level caching.
+// RequestCtx.PartnerSlotMeta is allocated (multi-imp). Map presence is the sole "already
+// fetched" check (including cached misses). When the map is nil (single-imp / tests),
+// falls back to a one-off prefetch without request-level caching.
 func ensurePartnerSlotMeta(rctx models.RequestCtx, cache cache.Cache, partnerID int) models.PartnerSlotMeta {
 	if rctx.PartnerSlotMeta != nil {
-		if meta, ok := rctx.PartnerSlotMeta[partnerID]; ok && meta.Fetched {
+		if meta, ok := rctx.PartnerSlotMeta[partnerID]; ok {
 			return meta
 		}
 		meta := PrefetchPartnerSlotMeta(rctx, cache, partnerID)
