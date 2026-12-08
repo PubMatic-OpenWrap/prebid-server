@@ -9,7 +9,7 @@ import (
 	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models/adunitconfig"
 )
 
-func UpdateBannerObjectWithAdunitConfig(rCtx models.RequestCtx, imp openrtb2.Imp, div string) (adUnitCtx models.AdUnitCtx) {
+func UpdateBannerObjectWithAdunitConfig(rCtx models.RequestCtx, imp openrtb2.Imp, div string, slotCache ...*SlotSelectionCache) (adUnitCtx models.AdUnitCtx) {
 	defer func() {
 		if r := recover(); r != nil {
 			glog.Error(string(debug.Stack()))
@@ -48,7 +48,11 @@ func UpdateBannerObjectWithAdunitConfig(rCtx models.RequestCtx, imp openrtb2.Imp
 		}
 	}
 
-	adUnitCtx.SelectedSlotAdUnitConfig, adUnitCtx.MatchedSlot, adUnitCtx.IsRegex, adUnitCtx.MatchedRegex = selectSlot(rCtx, height, width, imp.TagID, div, rCtx.Source)
+	var cache *SlotSelectionCache
+	if len(slotCache) > 0 {
+		cache = slotCache[0]
+	}
+	adUnitCtx.SelectedSlotAdUnitConfig, adUnitCtx.MatchedSlot, adUnitCtx.IsRegex, adUnitCtx.MatchedRegex = cache.selectSlot(rCtx, height, width, imp.TagID, div, rCtx.Source)
 	if adUnitCtx.SelectedSlotAdUnitConfig != nil && adUnitCtx.SelectedSlotAdUnitConfig.Banner != nil {
 		adUnitCtx.UsingDefaultConfig = false
 

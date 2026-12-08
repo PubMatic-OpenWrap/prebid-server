@@ -80,6 +80,10 @@ type RequestCtx struct {
 
 	AdUnitConfig *adunitconfig.AdUnitConfig
 
+	// PartnerSlotMeta lazily caches per-partner slotMap/slotMappingInfo for the request so
+	// getSlotMeta does not repeat cache lookups on every imp×partner iteration.
+	PartnerSlotMeta map[int]PartnerSlotMeta
+
 	Source, Origin string
 
 	SendAllBids bool

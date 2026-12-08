@@ -207,6 +207,45 @@ func TestGetSlotMeta(t *testing.T) {
 	}
 }
 
+func TestPrefetchPartnerSlotMetaAndGetSlotMeta(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	defer ctrl.Finish()
+	mockCache := mock_cache.NewMockCache(ctrl)
+
+	rctx := models.RequestCtx{
+		IsTestRequest: 0,
+		PartnerConfigMap: map[int]map[string]string{
+			1: {"kgp": "_AU_"},
+		},
+		PartnerSlotMeta: map[int]models.PartnerSlotMeta{},
+	}
+	slotMap := map[string]models.SlotMapping{
+		"test": {PartnerId: 1},
+	}
+	slotMappingInfo := models.SlotMappingInfo{
+		OrderedSlotList: []string{"test", "test1"},
+	}
+
+	// Lazy ensurePartnerSlotMeta should hit cache once; subsequent getSlotMeta must not.
+	mockCache.EXPECT().GetMappingsFromCacheV25(gomock.Any(), 1).Return(slotMap)
+	mockCache.EXPECT().GetSlotToHashValueMapFromCacheV25(gomock.Any(), 1).Return(slotMappingInfo)
+
+	imp := getTestImp("/Test_Adunti1234", true, false)
+	impExt := models.ImpExtension{Wrapper: &models.ExtImpWrapper{Div: "Div1"}}
+
+	slots, gotMap, gotInfo, hw := getSlotMeta(rctx, mockCache, openrtb2.BidRequest{}, imp, impExt, 1)
+	assert.Equal(t, []string{"/Test_Adunti1234", "/Test_Adunti1234"}, slots)
+	assert.Equal(t, slotMap, gotMap)
+	assert.Equal(t, slotMappingInfo, gotInfo)
+	assert.Equal(t, [][2]int64{{300, 200}, {500, 400}}, hw)
+	assert.True(t, rctx.PartnerSlotMeta[1].Fetched)
+
+	// Second imp must reuse prefetched meta with zero additional cache calls.
+	slots2, gotMap2, _, _ := getSlotMeta(rctx, mockCache, openrtb2.BidRequest{}, imp, impExt, 1)
+	assert.Equal(t, slots, slots2)
+	assert.Equal(t, slotMap, gotMap2)
+}
+
 func TestGetDefaultMappingKGP(t *testing.T) {
 	type args struct {
 		keyGenPattern string

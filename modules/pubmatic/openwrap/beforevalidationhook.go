@@ -356,6 +356,9 @@ func (m OpenWrap) handleBeforeValidationHook(
 
 	aliasgvlids := make(map[string]uint16)
 	rCtx.MultiFloors = make(map[string]*models.MultiFloors)
+	// Allocate so getSlotMeta can lazily cache per-partner slotMap/slotMappingInfo once per request.
+	rCtx.PartnerSlotMeta = make(map[int]models.PartnerSlotMeta, len(auctionPartners))
+
 	impLoopStart := time.Now()
 	var partnerParamsDur time.Duration
 	for i := 0; i < len(payload.BidRequest.Imp); i++ {
@@ -424,12 +427,14 @@ func (m OpenWrap) handleBeforeValidationHook(
 				connectionType = payload.BidRequest.Device.ConnectionType
 			}
 
-			videoAdUnitCtx = adunitconfig.UpdateVideoObjectWithAdunitConfig(rCtx, imp, div, connectionType)
+			// Share selectSlot across banner/video/native for this imp (dedupe by size key).
+			slotSelectionCache := &adunitconfig.SlotSelectionCache{}
+			videoAdUnitCtx = adunitconfig.UpdateVideoObjectWithAdunitConfig(rCtx, imp, div, connectionType, slotSelectionCache)
 			//banner can not be disabled for AMP requests through adunit config
 			if rCtx.Endpoint != models.EndpointAMP {
-				bannerAdUnitCtx = adunitconfig.UpdateBannerObjectWithAdunitConfig(rCtx, imp, div)
+				bannerAdUnitCtx = adunitconfig.UpdateBannerObjectWithAdunitConfig(rCtx, imp, div, slotSelectionCache)
 			}
-			nativeAdUnitCtx = adunitconfig.UpdateNativeObjectWithAdunitConfig(rCtx, imp, div)
+			nativeAdUnitCtx = adunitconfig.UpdateNativeObjectWithAdunitConfig(rCtx, imp, div, slotSelectionCache)
 		}
 
 		if imp.Video != nil {
@@ -550,7 +555,9 @@ func (m OpenWrap) handleBeforeValidationHook(
 				}
 			}
 
-			m.metricEngine.RecordPlatformPublisherPartnerReqStats(rCtx.Platform, rCtx.PubIDStr, bidderCode)
+			if shouldRecordPlatformPublisherPartnerReqStats(m.cfg.Features.PlatformPublisherPartnerReqStatsSamplePercent) {
+				m.metricEngine.RecordPlatformPublisherPartnerReqStats(rCtx.Platform, rCtx.PubIDStr, bidderCode)
+			}
 
 			if requestExt.Prebid.SupportDeals {
 				bidderParams = injectDealTierIfPresent(bidderParams, impExt, bidderCode)
@@ -651,7 +658,7 @@ func (m OpenWrap) handleBeforeValidationHook(
 			BidFloorCur:         imp.BidFloorCur,
 			Type:                slotType,
 			IsBanner:            imp.Banner != nil,
-			Banner:              ortb.DeepCopyImpBanner(imp.Banner),
+			Banner:              bannerForImpCtx(imp.Banner, bannerAdUnitCtx),
 			Video:               imp.Video,
 			Native:              imp.Native,
 			IncomingSlots:       incomingSlots,
@@ -1151,6 +1158,45 @@ func (m *OpenWrap) applyBannerAdUnitConfig(rCtx models.RequestCtx, imp *openrtb2
 		imp.Banner = nil
 		return
 	}
+}
+
+// bannerForImpCtx deep-copies banner only when adunit config disables the imp or
+// supplies size overrides that may mutate the shared banner object later.
+func bannerForImpCtx(banner *openrtb2.Banner, bannerAdUnitCtx models.AdUnitCtx) *openrtb2.Banner {
+	if banner == nil {
+		return nil
+	}
+	if bannerNeedsDeepCopy(bannerAdUnitCtx) {
+		return ortb.DeepCopyImpBanner(banner)
+	}
+	return banner
+}
+
+func bannerNeedsDeepCopy(bannerAdUnitCtx models.AdUnitCtx) bool {
+	cfg := bannerAdUnitCtx.AppliedSlotAdUnitConfig
+	if cfg == nil || cfg.Banner == nil {
+		return false
+	}
+	if cfg.Banner.Enabled != nil && !*cfg.Banner.Enabled {
+		return true
+	}
+	return bannerConfigModifiesSizes(cfg.Banner)
+}
+
+func bannerConfigModifiesSizes(bannerCfg *modelsAdunitConfig.Banner) bool {
+	if bannerCfg == nil || bannerCfg.Config == nil {
+		return false
+	}
+	return bannerCfg.Config.W != nil || bannerCfg.Config.H != nil || len(bannerCfg.Config.Format) > 0
+}
+
+// shouldRecordPlatformPublisherPartnerReqStats samples high-cardinality partner req metrics.
+// samplePercent 0 means unconfigured → record 100%. Values 1–100 sample that percent of calls.
+func shouldRecordPlatformPublisherPartnerReqStats(samplePercent int) bool {
+	if samplePercent <= 0 || samplePercent >= 100 {
+		return true
+	}
+	return GetRandomNumberIn1To100() <= samplePercent
 }
 
 // isVastUnwrapEnabled return whether to enable vastunwrap or not
