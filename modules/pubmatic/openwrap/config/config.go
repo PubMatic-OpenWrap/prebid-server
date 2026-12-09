@@ -122,9 +122,6 @@ type FeatureToggle struct {
 	VASTUnwrapPercent                     int
 	AnalyticsThrottlingPercentage         string
 	AllowPartnerLevelThrottlingPercentage int
-	// PlatformPublisherPartnerReqStatsSamplePercent controls sampling for
-	// RecordPlatformPublisherPartnerReqStats (1–100). 0 means 100% (unconfigured default).
-	PlatformPublisherPartnerReqStatsSamplePercent int
 }
 
 type Log struct { //Log Details

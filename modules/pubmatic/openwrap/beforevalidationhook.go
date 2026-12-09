@@ -562,9 +562,7 @@ func (m OpenWrap) handleBeforeValidationHook(
 				}
 			}
 
-			if shouldRecordPlatformPublisherPartnerReqStats(m.cfg.Features.PlatformPublisherPartnerReqStatsSamplePercent) {
-				m.metricEngine.RecordPlatformPublisherPartnerReqStats(rCtx.Platform, rCtx.PubIDStr, bidderCode)
-			}
+			m.metricEngine.RecordPlatformPublisherPartnerReqStats(rCtx.Platform, rCtx.PubIDStr, bidderCode)
 
 			if requestExt.Prebid.SupportDeals {
 				bidderParams = injectDealTierIfPresent(bidderParams, impExt, bidderCode)
@@ -688,7 +686,6 @@ func (m OpenWrap) handleBeforeValidationHook(
 			NativeAdUnitCtx:     nativeAdUnitCtx,
 		}
 	} // for(imp
-	rCtx.PartnerSlotMeta = nil
 	m.metricEngine.RecordPreProcessingPhaseTime(rCtx.PubIDStr, metrics.PreProcessPhaseImpLoop, int(time.Since(impLoopStart).Milliseconds()))
 	m.metricEngine.RecordPreProcessingPhaseTime(rCtx.PubIDStr, metrics.PreProcessPhasePartnerParams, int(partnerParamsDur.Milliseconds()))
 
@@ -1174,15 +1171,6 @@ func isMRECBannerSize(banner *openrtb2.Banner) bool {
 		return false
 	}
 	return *banner.W == MRECWidth && *banner.H == MRECHeight
-}
-
-// shouldRecordPlatformPublisherPartnerReqStats samples high-cardinality partner req metrics.
-// samplePercent 0 means unconfigured → record 100%. Values 1–100 sample that percent of calls.
-func shouldRecordPlatformPublisherPartnerReqStats(samplePercent int) bool {
-	if samplePercent <= 0 || samplePercent >= 100 {
-		return true
-	}
-	return GetRandomNumberIn1To100() <= samplePercent
 }
 
 // isVastUnwrapEnabled return whether to enable vastunwrap or not

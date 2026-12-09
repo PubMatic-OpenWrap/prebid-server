@@ -64,7 +64,6 @@ func benchmarkHandleBeforeValidationHook(b *testing.B, opts benchOpts) {
 	mockFeature := mock_feature.NewMockFeature(ctrl)
 	mockProfileMetaData := mock_profilemetadata.NewMockProfileMetaData(ctrl)
 
-	// Metrics stay at 100% (PlatformPublisherPartnerReqStatsSamplePercent unset/0 → record all).
 	mockEngine.EXPECT().RecordPublisherProfileRequests(gomock.Any(), gomock.Any()).AnyTimes()
 	mockEngine.EXPECT().RecordPublisherRequests(gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()
 	mockEngine.EXPECT().RecordPlatformPublisherPartnerReqStats(gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()
@@ -140,7 +139,6 @@ func benchmarkHandleBeforeValidationHook(b *testing.B, opts benchOpts) {
 	}
 
 	adapters.InitBidders("./static/bidder-params/")
-	// cfg left zero-value so PlatformPublisherPartnerReqStatsSamplePercent=0 → 100% metrics.
 	m := OpenWrap{
 		cache:           mockCache,
 		metricEngine:    mockEngine,
