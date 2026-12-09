@@ -593,6 +593,13 @@ func (me *MultiMetricsEngine) RecordAPSSlotMappingReject(publisherID, slotUUID, 
 	}
 }
 
+// RecordEntrypointPhaseDuration across all engines
+func (me *MultiMetricsEngine) RecordEntrypointPhaseDuration(endpoint, phase string, duration time.Duration) {
+	for _, thisME := range *me {
+		thisME.RecordEntrypointPhaseDuration(endpoint, phase, duration)
+	}
+}
+
 // RecordRequestWithSchainNodeRemoved records requests where a schain node is removed
 func (me *MultiMetricsEngine) RecordRequestWithSchainNodeRemoved(endpoint string) {
 	for _, thisME := range *me {

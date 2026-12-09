@@ -103,6 +103,9 @@ type MetricsEngine interface {
 	// APS slot UUID → OW mapping rejects (reason: negative_cache_hit | unmapped_uuid | malformed_uuid).
 	RecordAPSSlotMappingReject(publisherID, slotUUID, reason string)
 
+	// Entrypoint hook phase latency (phase: sdk_merge | aps_enrich | wrapper_extract | rctx_init).
+	RecordEntrypointPhaseDuration(endpoint, phase string, duration time.Duration)
+
 	//IBV metric
 	RecordIBVRequest(pubId, profId string)
 	RecordPartnerThrottledRequests(publisher, bidder, featureID string)

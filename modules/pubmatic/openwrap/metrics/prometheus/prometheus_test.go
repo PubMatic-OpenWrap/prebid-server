@@ -450,6 +450,15 @@ func TestRecordGeoLookUpFailure(t *testing.T) {
 		})
 }
 
+func TestRecordEntrypointPhaseDuration(t *testing.T) {
+	m := createMetricsForTesting()
+
+	m.RecordEntrypointPhaseDuration("aps", "sdk_merge", 250*time.Millisecond)
+
+	result := getHistogramFromHistogramVecByTwoKeys(m.entrypointPhaseDuration, endpointLabel, "aps", phaseLabel, "sdk_merge")
+	assertHistogram(t, "TestRecordEntrypointPhaseDuration", result, 1, 0.25)
+}
+
 func TestRecordMBMFRequests(t *testing.T) {
 	m := createMetricsForTesting()
 

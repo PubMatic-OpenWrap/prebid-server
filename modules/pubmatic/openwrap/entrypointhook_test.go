@@ -658,6 +658,7 @@ func TestOpenWrap_handleEntrypointHook(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			mockEngine.EXPECT().RecordEntrypointPhaseDuration(gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()
 			tt.args.setup(mockEngine)
 			m := OpenWrap{
 				cfg:          tt.fields.cfg,
