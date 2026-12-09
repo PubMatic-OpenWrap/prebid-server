@@ -207,6 +207,170 @@ func TestGetSlotMeta(t *testing.T) {
 	}
 }
 
+func TestPrefetchPartnerSlotMetaAndGetSlotMeta(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	defer ctrl.Finish()
+	mockCache := mock_cache.NewMockCache(ctrl)
+
+	w728, h90 := int64(728), int64(90)
+	slotMap := map[string]models.SlotMapping{
+		"test": {PartnerId: 1},
+	}
+	slotMappingInfo := models.SlotMappingInfo{
+		OrderedSlotList: []string{"test", "test1"},
+	}
+	partnerConfigMap := map[int]map[string]string{
+		1: {"kgp": "_AU_@_W_x_H_"},
+	}
+
+	type args struct {
+		rctx       models.RequestCtx
+		cache      cache.Cache
+		bidRequest openrtb2.BidRequest
+		imp        openrtb2.Imp
+		impExt     models.ImpExtension
+		partnerID  int
+	}
+	type want struct {
+		slots           []string
+		slotMap         map[string]models.SlotMapping
+		slotMappingInfo models.SlotMappingInfo
+		hw              [][2]int64
+		inPartnerMeta   bool
+	}
+	tests := []struct {
+		name  string
+		args  args
+		setup func()
+		want  want
+	}{
+		{
+			name: "fetches_slot_meta_from_cache_for_imp",
+			args: args{
+				rctx: models.RequestCtx{
+					IsTestRequest:    0,
+					PartnerConfigMap: partnerConfigMap,
+					PartnerSlotMeta:  map[int]models.PartnerSlotMeta{},
+				},
+				cache:     mockCache,
+				imp:       getTestImp("/Test_Adunti1234", true, false),
+				impExt:    models.ImpExtension{Wrapper: &models.ExtImpWrapper{Div: "Div1"}},
+				partnerID: 1,
+			},
+			setup: func() {
+				mockCache.EXPECT().GetMappingsFromCacheV25(gomock.Any(), 1).Return(slotMap)
+				mockCache.EXPECT().GetSlotToHashValueMapFromCacheV25(gomock.Any(), 1).Return(slotMappingInfo)
+			},
+			want: want{
+				slots:           []string{"/Test_Adunti1234@200x300", "/Test_Adunti1234@400x500"},
+				slotMap:         slotMap,
+				slotMappingInfo: slotMappingInfo,
+				hw:              [][2]int64{{300, 200}, {500, 400}},
+				inPartnerMeta:   true,
+			},
+		},
+		{
+			name: "uses_prefetched_partner_slot_meta_without_cache_for_different_tag_and_sizes",
+			args: args{
+				rctx: models.RequestCtx{
+					IsTestRequest:    0,
+					PartnerConfigMap: partnerConfigMap,
+					PartnerSlotMeta: map[int]models.PartnerSlotMeta{
+						1: {
+							SlotMap:         slotMap,
+							SlotMappingInfo: slotMappingInfo,
+						},
+					},
+				},
+				cache: mockCache,
+				imp: openrtb2.Imp{
+					ID:    "222",
+					TagID: "/Other_Adunit5678",
+					Banner: &openrtb2.Banner{
+						W: &w728,
+						H: &h90,
+						Format: []openrtb2.Format{
+							{W: 970, H: 250},
+						},
+					},
+				},
+				impExt:    models.ImpExtension{Wrapper: &models.ExtImpWrapper{Div: "Div2"}},
+				partnerID: 1,
+			},
+			want: want{
+				slots:           []string{"/Other_Adunit5678@728x90", "/Other_Adunit5678@970x250"},
+				slotMap:         slotMap,
+				slotMappingInfo: slotMappingInfo,
+				hw:              [][2]int64{{90, 728}, {250, 970}},
+				inPartnerMeta:   true,
+			},
+		},
+		{
+			name: "cached_miss_returns_early_without_refetch",
+			args: args{
+				rctx: models.RequestCtx{
+					IsTestRequest:    0,
+					PartnerConfigMap: partnerConfigMap,
+					PartnerSlotMeta: map[int]models.PartnerSlotMeta{
+						1: {}, // presence means already fetched; nil SlotMap is a miss
+					},
+				},
+				cache:     mockCache,
+				imp:       getTestImp("/Test_Adunti1234", true, false),
+				impExt:    models.ImpExtension{Wrapper: &models.ExtImpWrapper{Div: "Div1"}},
+				partnerID: 1,
+			},
+			want: want{
+				slots:           nil,
+				slotMap:         nil,
+				slotMappingInfo: models.SlotMappingInfo{},
+				hw:              nil,
+				inPartnerMeta:   true,
+			},
+		},
+		{
+			name: "skip_lookups_pubmatic_test2_still_generates_slot_names",
+			args: args{
+				rctx: models.RequestCtx{
+					IsTestRequest: models.TestValueTwo,
+					PartnerConfigMap: map[int]map[string]string{
+						1: {
+							models.KEY_GEN_PATTERN: "_AU_@_W_x_H_",
+							models.BidderCode:      models.BidderPubMatic,
+						},
+					},
+					PartnerSlotMeta: map[int]models.PartnerSlotMeta{},
+				},
+				cache:     mockCache,
+				imp:       getTestImp("/Test_Adunti1234", true, false),
+				impExt:    models.ImpExtension{Wrapper: &models.ExtImpWrapper{Div: "Div1"}},
+				partnerID: 1,
+			},
+			want: want{
+				slots:           []string{"/Test_Adunti1234@200x300", "/Test_Adunti1234@400x500"},
+				slotMap:         nil,
+				slotMappingInfo: models.SlotMappingInfo{},
+				hw:              [][2]int64{{300, 200}, {500, 400}},
+				inPartnerMeta:   true,
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if tt.setup != nil {
+				tt.setup()
+			}
+			got, got1, got2, got3 := getSlotMeta(tt.args.rctx, tt.args.cache, tt.args.bidRequest, tt.args.imp, tt.args.impExt, tt.args.partnerID)
+			assert.Equal(t, tt.want.slots, got)
+			assert.Equal(t, tt.want.slotMap, got1)
+			assert.Equal(t, tt.want.slotMappingInfo, got2)
+			assert.Equal(t, tt.want.hw, got3)
+			_, ok := tt.args.rctx.PartnerSlotMeta[tt.args.partnerID]
+			assert.Equal(t, tt.want.inPartnerMeta, ok)
+		})
+	}
+}
+
 func TestGetDefaultMappingKGP(t *testing.T) {
 	type args struct {
 		keyGenPattern string

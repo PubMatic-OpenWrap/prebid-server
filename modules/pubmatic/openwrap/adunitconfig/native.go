@@ -9,7 +9,7 @@ import (
 	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models/adunitconfig"
 )
 
-func UpdateNativeObjectWithAdunitConfig(rCtx models.RequestCtx, imp openrtb2.Imp, div string) (adUnitCtx models.AdUnitCtx) {
+func UpdateNativeObjectWithAdunitConfig(rCtx models.RequestCtx, imp openrtb2.Imp, div string, slotCache *SlotSelectionCache) (adUnitCtx models.AdUnitCtx) {
 	defer func() {
 		if r := recover(); r != nil {
 			rCtx.MetricsEngine.RecordOpenWrapServerPanicStats(rCtx.HostName, "UpdateNativeObjectWithAdunitConfig")
@@ -39,7 +39,7 @@ func UpdateNativeObjectWithAdunitConfig(rCtx models.RequestCtx, imp openrtb2.Imp
 		}
 	}
 
-	adUnitCtx.SelectedSlotAdUnitConfig, adUnitCtx.MatchedSlot, adUnitCtx.IsRegex, adUnitCtx.MatchedRegex = selectSlot(rCtx, 1, 1, imp.TagID, div, rCtx.Source)
+	adUnitCtx.SelectedSlotAdUnitConfig, adUnitCtx.MatchedSlot, adUnitCtx.IsRegex, adUnitCtx.MatchedRegex = slotCache.selectSlot(rCtx, 1, 1, imp.TagID, div, rCtx.Source)
 	if adUnitCtx.SelectedSlotAdUnitConfig != nil && adUnitCtx.SelectedSlotAdUnitConfig.Native != nil {
 		adUnitCtx.UsingDefaultConfig = false
 
