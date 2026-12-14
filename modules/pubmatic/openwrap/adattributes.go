@@ -457,7 +457,7 @@ func isVideoEffectiveForAdFormat(impCtx models.ImpCtx) bool {
 
 // isBannerEffectiveForAdFormat is the banner counterpart of isVideoEffectiveForAdFormat.
 func isBannerEffectiveForAdFormat(impCtx models.ImpCtx) bool {
-	if impCtx.Banner == nil {
+	if !impCtx.IsBanner {
 		return false
 	}
 	cfg := impCtx.BannerAdUnitCtx.AppliedSlotAdUnitConfig
@@ -469,10 +469,7 @@ func isBannerEffectiveForAdFormat(impCtx models.ImpCtx) bool {
 
 // isMRECSize implements the request-spec isMRECSize() gate: 300×250 on imp.banner.
 func isMRECSize(impCtx models.ImpCtx) bool {
-	if impCtx.Banner == nil || impCtx.Banner.W == nil || impCtx.Banner.H == nil {
-		return false
-	}
-	return *impCtx.Banner.W == MRECWidth && *impCtx.Banner.H == MRECHeight
+	return impCtx.IsMRECBanner
 }
 
 // isMRECVideoSize returns true when imp.video is 300×250.

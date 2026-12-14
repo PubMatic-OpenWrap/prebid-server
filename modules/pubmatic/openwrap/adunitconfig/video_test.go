@@ -427,7 +427,7 @@ func TestUpdateVideoObjectWithAdunitConfig(t *testing.T) {
 			if tt.setup != nil {
 				tt.setup()
 			}
-			gotAdUnitCtx := UpdateVideoObjectWithAdunitConfig(tt.args.rCtx, tt.args.imp, tt.args.div, tt.args.connectionType)
+			gotAdUnitCtx := UpdateVideoObjectWithAdunitConfig(tt.args.rCtx, tt.args.imp, tt.args.div, tt.args.connectionType, nil)
 			assert.Equal(t, tt.wantAdUnitCtx, gotAdUnitCtx)
 		})
 	}
