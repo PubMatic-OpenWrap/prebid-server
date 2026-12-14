@@ -341,7 +341,7 @@ func TestUpdateNativeObjectWithAdunitConfig(t *testing.T) {
 			if tt.setup != nil {
 				tt.setup()
 			}
-			gotAdUnitCtx := UpdateNativeObjectWithAdunitConfig(tt.args.rCtx, tt.args.imp, tt.args.div)
+			gotAdUnitCtx := UpdateNativeObjectWithAdunitConfig(tt.args.rCtx, tt.args.imp, tt.args.div, nil)
 			assert.Equal(t, tt.wantAdUnitCtx, gotAdUnitCtx)
 		})
 	}

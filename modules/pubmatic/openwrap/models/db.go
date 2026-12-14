@@ -20,6 +20,16 @@ type SlotMappingInfo struct {
 	HashValueMap    map[string]string
 }
 
+// PartnerSlotMeta holds per-partner slot mapping data fetched once per request.
+// Presence in RequestCtx.PartnerSlotMeta means the partner was already prefetched
+// (including a cached miss with nil SlotMap). SkipLookups is set for PubMatic
+// test=2 so slot names are still generated without reading mappings from cache.
+type PartnerSlotMeta struct {
+	SlotMap         map[string]SlotMapping
+	SlotMappingInfo SlotMappingInfo
+	SkipLookups     bool
+}
+
 type SlotInfo struct {
 	SlotName string
 	AdSize   string
