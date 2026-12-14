@@ -17,9 +17,6 @@ func getSignalData(requestBody []byte, rctx models.RequestCtx) *openrtb2.BidRequ
 		signalType := models.InvalidSignal
 		if err == jsonparser.KeyPathNotFoundError {
 			signalType = models.MissingSignal
-		} else {
-			rawSignal, _, _, _ := jsonparser.Get(requestBody, "user", "data", "[0]", "segment", "[0]", "signal")
-			glog.Errorf("[AppLovinMax] [ProfileID]: %s [Error]: %v [Signal]: %s", rctx.ProfileIDStr, err, rawSignal)
 		}
 		rctx.MetricsEngine.RecordSignalDataStatus(getAppPublisherID(requestBody), rctx.ProfileIDStr, signalType)
 		return nil
