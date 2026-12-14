@@ -18,7 +18,8 @@ func getSignalData(requestBody []byte, rctx models.RequestCtx) *openrtb2.BidRequ
 		if err == jsonparser.KeyPathNotFoundError {
 			signalType = models.MissingSignal
 		} else {
-			glog.Errorf("[AppLovinMax] [ProfileID]: %s [Error]: invalid signal at user.data[0].segment[0].signal: %v", rctx.ProfileIDStr, err)
+			rawSignal, _, _, _ := jsonparser.Get(requestBody, "user", "data", "[0]", "segment", "[0]", "signal")
+			glog.Errorf("[AppLovinMax] [ProfileID]: %s [Error]: %v [Signal]: %s", rctx.ProfileIDStr, err, rawSignal)
 		}
 		rctx.MetricsEngine.RecordSignalDataStatus(getAppPublisherID(requestBody), rctx.ProfileIDStr, signalType)
 		return nil
@@ -26,7 +27,7 @@ func getSignalData(requestBody []byte, rctx models.RequestCtx) *openrtb2.BidRequ
 
 	signalData := &openrtb2.BidRequest{}
 	if err := json.Unmarshal([]byte(signal), signalData); err != nil {
-		glog.Errorf("[AppLovinMax] [ProfileID]: %s [Error]: invalid signal: failed to unmarshal bidding signal: %v", rctx.ProfileIDStr, err)
+		glog.Errorf("[AppLovinMax] [ProfileID]: %s [Error]: %v [Signal]: %s", rctx.ProfileIDStr, err, signal)
 		rctx.MetricsEngine.RecordSignalDataStatus(getAppPublisherID(requestBody), rctx.ProfileIDStr, models.InvalidSignal)
 		return nil
 	}
