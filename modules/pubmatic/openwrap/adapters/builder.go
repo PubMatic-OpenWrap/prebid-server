@@ -75,6 +75,9 @@ func initBidderBuilderFactory() {
 func GetBuilder(adapterName string) builder {
 	//resolve hardcoded bidder alias
 	adapterName = ResolveOWBidder(adapterName)
+	if adapterName == models.BidderGravite {
+		return builderGravite
+	}
 	normalisedBidderName, _ := openrtb_ext.NormalizeBidderName(adapterName)
 	coreBidderName := normalisedBidderName.String()
 

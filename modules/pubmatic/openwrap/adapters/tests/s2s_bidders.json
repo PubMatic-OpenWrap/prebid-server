@@ -198,6 +198,21 @@
         }
     },
     {
+        "name": "gravite_json_OneOf - placementId/endpointId",
+        "args" : {
+            "adapterName": "gravite",
+            "requestJSON": {
+                "placementId": "0",
+                "endpointId": "0"
+            }
+        },
+        "want": {
+            "expectedJSON": {
+                "placementId": "0"
+            }
+        }
+    },
+    {
         "name": "edge226_json_OneOf - placementId/endpointId",
         "args" : {
             "adapterName": "edge226",
