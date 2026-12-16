@@ -16,6 +16,7 @@ import (
 func init() {
 	InitBidders("../../../../static/bidder-params")
 	_ = openrtb_ext.SetAliasBidderName("gravite", openrtb_ext.BidderTeqBlaze)
+	_ = openrtb_ext.SetAliasBidderName("pinkLion", openrtb_ext.BidderTeqBlaze)
 }
 
 func AssertJSON(t *testing.T, expectedJSON, actualJSON json.RawMessage, msgAndArgs ...interface{}) bool {
@@ -3465,7 +3466,7 @@ func TestBuilderNexx360(t *testing.T) {
 	}
 }
 
-func TestBuilderGravite(t *testing.T) {
+func TestBuilderTeqBlaze(t *testing.T) {
 	type args struct {
 		params BidderParameters
 	}
@@ -3477,28 +3478,28 @@ func TestBuilderGravite(t *testing.T) {
 	}{
 		{
 			name:    "Valid Scenario - placementId is present",
-			args:    args{params: BidderParameters{FieldMap: JSONObject{"placementId": "abc123"}, AdapterName: models.BidderGravite}},
+			args:    args{params: BidderParameters{FieldMap: JSONObject{"placementId": "abc123"}, AdapterName: string(openrtb_ext.BidderTeqBlaze)}},
 			want:    json.RawMessage(`{"placementId":"abc123"}`),
 			wantErr: false,
 		},
 		{
 			name:    "Valid Scenario - endpointId is present",
-			args:    args{params: BidderParameters{FieldMap: JSONObject{"endpointId": "ep456"}, AdapterName: models.BidderGravite}},
+			args:    args{params: BidderParameters{FieldMap: JSONObject{"endpointId": "ep456"}, AdapterName: string(openrtb_ext.BidderTeqBlaze)}},
 			want:    json.RawMessage(`{"endpointId":"ep456"}`),
 			wantErr: false,
 		},
 		{
 			name:    "Invalid Scenario - neither placementId nor endpointId present",
-			args:    args{params: BidderParameters{FieldMap: JSONObject{}, AdapterName: models.BidderGravite}},
+			args:    args{params: BidderParameters{FieldMap: JSONObject{}, AdapterName: string(openrtb_ext.BidderTeqBlaze)}},
 			want:    json.RawMessage(``),
 			wantErr: true,
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := builderGravite(tt.args.params)
+			got, err := builderTeqBlaze(tt.args.params)
 			if (err != nil) != tt.wantErr {
-				t.Errorf("builderGravite() error = %v, wantErr %v", err, tt.wantErr)
+				t.Errorf("builderTeqBlaze() error = %v, wantErr %v", err, tt.wantErr)
 				return
 			}
 			AssertJSON(t, tt.want, got)

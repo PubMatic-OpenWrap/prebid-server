@@ -66,6 +66,7 @@ func initBidderBuilderFactory() {
 		string(openrtb_ext.Bidder33Across):       builder33Across,
 		string(openrtb_ext.BidderMicrosoft):      builderMSFT,
 		string(openrtb_ext.BidderPlaydigo):       builderPlaydigo,
+		string(openrtb_ext.BidderTeqBlaze):       builderTeqBlaze,
 		string(openrtb_ext.BidderEdge226):        builderEdge226,
 		string(openrtb_ext.BidderTaboola):        builderTaboola,
 	}
@@ -75,14 +76,17 @@ func initBidderBuilderFactory() {
 func GetBuilder(adapterName string) builder {
 	//resolve hardcoded bidder alias
 	adapterName = ResolveOWBidder(adapterName)
-	if adapterName == models.BidderGravite {
-		return builderGravite
+	normalisedBidderName, exists := openrtb_ext.NormalizeBidderName(adapterName)
+	if !exists {
+		return defaultBuilder
 	}
-	normalisedBidderName, _ := openrtb_ext.NormalizeBidderName(adapterName)
 	coreBidderName := normalisedBidderName.String()
 
 	if callback, ok := _bidderBuilderFactory[coreBidderName]; ok {
 		return callback
+	}
+	if parent, ok := openrtb_ext.GetAliasBidderToParent()[normalisedBidderName]; ok && parent == openrtb_ext.BidderTeqBlaze {
+		return builderTeqBlaze
 	}
 	return defaultBuilder
 }
