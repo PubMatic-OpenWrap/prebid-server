@@ -198,6 +198,21 @@
         }
     },
     {
+        "name": "teqblaze_json_OneOf - placementId/endpointId",
+        "args" : {
+            "adapterName": "teqblaze",
+            "requestJSON": {
+                "placementId": "0",
+                "endpointId": "0"
+            }
+        },
+        "want": {
+            "expectedJSON": {
+                "placementId": "0"
+            }
+        }
+    },
+    {
         "name": "gravite_json_OneOf - placementId/endpointId",
         "args" : {
             "adapterName": "gravite",

@@ -85,9 +85,6 @@ func GetBuilder(adapterName string) builder {
 	if callback, ok := _bidderBuilderFactory[coreBidderName]; ok {
 		return callback
 	}
-	if parent, ok := openrtb_ext.GetAliasBidderToParent()[normalisedBidderName]; ok && parent == openrtb_ext.BidderTeqBlaze {
-		return builderTeqBlaze
-	}
 	return defaultBuilder
 }
 
