@@ -3489,6 +3489,12 @@ func TestBuilderTeqBlaze(t *testing.T) {
 			wantErr: false,
 		},
 		{
+			name:    "Valid Scenario - both placementId and endpointId present, placementId takes priority",
+			args:    args{params: BidderParameters{FieldMap: JSONObject{"placementId": "abc123", "endpointId": "ep456"}, AdapterName: string(openrtb_ext.BidderTeqBlaze)}},
+			want:    json.RawMessage(`{"placementId":"abc123"}`),
+			wantErr: false,
+		},
+		{
 			name:    "Invalid Scenario - neither placementId nor endpointId present",
 			args:    args{params: BidderParameters{FieldMap: JSONObject{}, AdapterName: string(openrtb_ext.BidderTeqBlaze)}},
 			want:    json.RawMessage(``),
