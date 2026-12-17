@@ -132,9 +132,6 @@ func (l *LevelPlay) modifyRequestWithSignalData(request *openrtb2.BidRequest, rc
 	modifyDevice(request, signal.Device)
 	modifyUser(request, signal.User)
 	modifySource(request, signal.Source)
-
-	// Request Ext
-	request.Ext, _ = sdkutils.CopyPath(signal.Ext, request.Ext, "wrapper", "clientconfig")
 }
 
 func modifyBanner(requestBanner *openrtb2.Banner, signalBanner *openrtb2.Banner) {
