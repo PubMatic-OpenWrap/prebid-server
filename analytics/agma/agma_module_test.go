@@ -569,9 +569,6 @@ func TestRaceBufferCount(t *testing.T) {
 	logger.LogAuctionObject(&mockValidAuctionObject)
 	clockMock.Add(1 * time.Millisecond)
 
-	// flush invokes sender asynchronously; allow goroutine to run (see TestFlushOnSigterm)
-	time.Sleep(100 * time.Millisecond)
-
 	// should trigger send and flash the buffer
 	mockedSender.AssertCalled(t, "Send", mock.Anything)
 
