@@ -296,7 +296,6 @@ func TestModifyRequestWithSignalData(t *testing.T) {
 				Source: &openrtb2.Source{
 					Ext: []byte(`{"omidpn":"test","omidpv":"1.0"}`),
 				},
-				Ext: []byte(`{"wrapper":{"clientconfig":1}}`),
 			},
 		},
 	}
