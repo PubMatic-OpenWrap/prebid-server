@@ -270,17 +270,15 @@ func newDefaultBidExt(rctx models.RequestCtx, impID, bidder string, bidResponseE
 		NetECPM: 0,
 		Nbr:     getNonBRCodeFromBidRespExt(bidder, bidResponseExt),
 	}
-	if rctx.ClientConfigFlag == 1 {
-		if cc := adunitconfig.GetClientConfigForMediaType(rctx, impID, "banner"); cc != nil {
-			bidExt.Banner = &models.ExtBidBanner{
-				ClientConfig: cc,
-			}
+	if cc := adunitconfig.GetClientConfigForMediaType(rctx, impID, "banner"); len(cc) != 0 {
+		bidExt.Banner = &models.ExtBidBanner{
+			ClientConfig: cc,
 		}
+	}
 
-		if cc := adunitconfig.GetClientConfigForMediaType(rctx, impID, "video"); cc != nil {
-			bidExt.Video = &models.ExtBidVideo{
-				ClientConfig: cc,
-			}
+	if cc := adunitconfig.GetClientConfigForMediaType(rctx, impID, "video"); len(cc) != 0 {
+		bidExt.Video = &models.ExtBidVideo{
+			ClientConfig: cc,
 		}
 	}
 
