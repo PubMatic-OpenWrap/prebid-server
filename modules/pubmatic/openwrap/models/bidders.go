@@ -22,6 +22,8 @@ const (
 	BidderIionadsAlias           = "iionads"
 	BidderRobustAppsAlias        = "robustApps"
 	BidderTtdAlias               = "ttd"
+	BidderGraviteAlias           = "gravite"
+	BidderPinkLionAlias          = "pinkLion"
 )
 
 const (
