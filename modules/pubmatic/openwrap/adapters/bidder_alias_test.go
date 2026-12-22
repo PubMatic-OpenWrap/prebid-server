@@ -21,8 +21,6 @@ func TestAlias(t *testing.T) {
 		models.BidderIionadsAlias:           string(openrtb_ext.BidderLimelightDigital),
 		models.BidderRobustAppsAlias:        string(openrtb_ext.BidderXeworks),
 		models.BidderTtdAlias:               string(openrtb_ext.BidderTheTradeDesk),
-		models.BidderGraviteAlias:           string(openrtb_ext.BidderTeqBlaze),
-		models.BidderPinkLionAlias:          string(openrtb_ext.BidderTeqBlaze),
 	}
 	assert.Equal(t, expected, Alias())
 }
@@ -35,4 +33,5 @@ func TestResolveOWBidder(t *testing.T) {
 	for alias, coreBidder := range Alias() {
 		assert.Equal(t, coreBidder, ResolveOWBidder(alias))
 	}
+	assert.Equal(t, models.BidderGraviteAlias, ResolveOWBidder(models.BidderGraviteAlias))
 }

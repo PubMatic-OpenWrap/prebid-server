@@ -902,7 +902,7 @@ func builderPlaydigo(params BidderParameters) (json.RawMessage, error) {
 	return nil, fmt.Errorf(errMandatoryParameterMissingFormat, params.AdapterName, []string{"placementId", "endpointId"})
 }
 
-// builderTeqBlaze for teqblaze and aliasOf: teqblaze bidders (e.g. gravite, pinkLion)
+// builderTeqBlaze for teqblaze and PBS aliasOf: teqblaze bidders (e.g. gravite)
 func builderTeqBlaze(params BidderParameters) (json.RawMessage, error) {
 	jsonStr := bytes.Buffer{}
 	placementID, hasPlacementID := getString(params.FieldMap["placementId"])

@@ -81,6 +81,9 @@ func GetBuilder(adapterName string) builder {
 		return defaultBuilder
 	}
 	coreBidderName := normalisedBidderName.String()
+	if parent, isAlias := openrtb_ext.GetAliasBidderToParent()[normalisedBidderName]; isAlias {
+		coreBidderName = parent.String()
+	}
 
 	if callback, ok := _bidderBuilderFactory[coreBidderName]; ok {
 		return callback
