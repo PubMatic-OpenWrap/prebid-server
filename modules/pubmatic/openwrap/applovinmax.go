@@ -24,7 +24,6 @@ func getSignalData(requestBody []byte, rctx models.RequestCtx) *openrtb2.BidRequ
 
 	signalData := &openrtb2.BidRequest{}
 	if err := json.Unmarshal([]byte(signal), signalData); err != nil {
-		glog.Errorf("[AppLovinMax] [ProfileID]: %s [Error]: %v [Signal]: %s", rctx.ProfileIDStr, err, signal)
 		rctx.MetricsEngine.RecordSignalDataStatus(getAppPublisherID(requestBody), rctx.ProfileIDStr, models.InvalidSignal)
 		return nil
 	}
@@ -32,6 +31,7 @@ func getSignalData(requestBody []byte, rctx models.RequestCtx) *openrtb2.BidRequ
 }
 
 func addSignalDataInRequest(signalData *openrtb2.BidRequest, maxRequest *openrtb2.BidRequest) {
+	updateRequestWrapper(signalData.Ext, maxRequest)
 	updateImpression(signalData.Imp, maxRequest.Imp)
 	updateDevice(signalData.Device, maxRequest)
 	updateApp(signalData.App, maxRequest)
@@ -175,6 +175,21 @@ func updateUser(signalUser *openrtb2.User, maxRequest *openrtb2.BidRequest) {
 	}
 	// Pass user.ext from signal to the shared request for all bidders (ALMAX integration).
 	maxRequest.User.Ext = sdkutils.SetIfKeysExists(signalUser.Ext, maxRequest.User.Ext, "consent", "eids", "sessionduration", "impdepth", "lastadomain")
+}
+
+func updateRequestWrapper(signalExt json.RawMessage, maxRequest *openrtb2.BidRequest) {
+	clientConfigFlag, err := jsonparser.GetInt(signalExt, "wrapper", "clientconfig")
+	if err != nil {
+		clientConfigFlag = 0
+	}
+
+	if len(maxRequest.Ext) == 0 {
+		maxRequest.Ext = []byte(`{}`)
+	}
+
+	if maxReqExt, err := jsonparser.Set(maxRequest.Ext, []byte(strconv.FormatInt(clientConfigFlag, 10)), "prebid", "bidderparams", "pubmatic", "wrapper", "clientconfig"); err == nil {
+		maxRequest.Ext = maxReqExt
+	}
 }
 
 // updateAppLovinMaxRequest merges Max signal into the request. rctx is a pointer so the decoded
