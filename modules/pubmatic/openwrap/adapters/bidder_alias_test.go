@@ -33,5 +33,5 @@ func TestResolveOWBidder(t *testing.T) {
 	for alias, coreBidder := range Alias() {
 		assert.Equal(t, coreBidder, ResolveOWBidder(alias))
 	}
-	assert.Equal(t, models.BidderGraviteAlias, ResolveOWBidder(models.BidderGraviteAlias))
+	assert.Equal(t, "gravite", ResolveOWBidder("gravite"))
 }
