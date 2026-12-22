@@ -236,12 +236,10 @@ func (m OpenWrap) handleAuctionResponseHook(
 				}
 				bidExt.Video.BAttr = impCtx.Video.BAttr
 				bidExt.Video.PlaybackMethod = impCtx.Video.PlaybackMethod
-				if sdkutils.IsSdkEndpoint(rctx.Endpoint) {
-					if cc := adunitconfig.GetClientConfigForMediaType(rctx, impId, "video"); len(cc) != 0 {
-						bidExt.Video.ClientConfig = cc
-					}
+				if rctx.ClientConfigFlag == 1 {
+					bidExt.Video.ClientConfig = adunitconfig.GetClientConfigForMediaType(rctx, impId, "video")
 				}
-			} else if impCtx.IsBanner && bidExt.CreativeType == "banner" && sdkutils.IsSdkEndpoint(rctx.Endpoint) {
+			} else if impCtx.IsBanner && bidExt.CreativeType == "banner" && rctx.ClientConfigFlag == 1 {
 				cc := adunitconfig.GetClientConfigForMediaType(rctx, impId, "banner")
 				if len(cc) != 0 {
 					if bidExt.Banner == nil {
