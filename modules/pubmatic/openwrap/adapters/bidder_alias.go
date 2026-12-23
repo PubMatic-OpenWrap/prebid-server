@@ -22,6 +22,8 @@ func Alias() map[string]string {
 		models.BidderIionadsAlias:           string(openrtb_ext.BidderLimelightDigital),
 		models.BidderRobustAppsAlias:        string(openrtb_ext.BidderXeworks),
 		models.BidderTtdAlias:               string(openrtb_ext.BidderTheTradeDesk),
+		models.BidderGraviteAlias:           string(openrtb_ext.BidderTeqBlaze),
+		models.BidderPinkLionAlias:          string(openrtb_ext.BidderTeqBlaze),
 	}
 }
 
@@ -56,6 +58,10 @@ func ResolveOWBidder(bidderName string) string {
 		coreBidderName = string(openrtb_ext.BidderXeworks)
 	case models.BidderTtdAlias:
 		coreBidderName = string(openrtb_ext.BidderTheTradeDesk)
+	case models.BidderGraviteAlias:
+		coreBidderName = string(openrtb_ext.BidderTeqBlaze)
+	case models.BidderPinkLionAlias:
+		coreBidderName = string(openrtb_ext.BidderTeqBlaze)
 	}
 	return coreBidderName
 }
