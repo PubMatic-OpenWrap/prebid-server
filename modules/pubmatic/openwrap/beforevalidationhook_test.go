@@ -8328,6 +8328,36 @@ func TestOpenWrap_updateSchain(t *testing.T) {
 			},
 		},
 		{
+			name: "tradplus_schain_node_removed",
+			rctx: &models.RequestCtx{
+				Endpoint: models.EndpointTradPlus,
+			},
+			request: &openrtb2.BidRequest{
+				Source: &openrtb2.Source{
+					SChain: &openrtb2.SupplyChain{
+						Complete: 1,
+						Nodes: []openrtb2.SupplyChainNode{
+							{ASI: "tradplus.com", SID: "t1"},
+							{ASI: "example.com", SID: "s1"},
+						},
+					},
+				},
+			},
+			setup: func() {
+				mockEngine.EXPECT().RecordRequestWithSchainNodeRemoved(models.EndpointTradPlus)
+			},
+			want: &openrtb2.BidRequest{
+				Source: &openrtb2.Source{
+					SChain: &openrtb2.SupplyChain{
+						Complete: 1,
+						Nodes: []openrtb2.SupplyChainNode{
+							{ASI: "example.com", SID: "s1"},
+						},
+					},
+				},
+			},
+		},
+		{
 			name: "googlesdk_schain_node_removed",
 			rctx: &models.RequestCtx{
 				Endpoint: models.EndpointGoogleSDK,

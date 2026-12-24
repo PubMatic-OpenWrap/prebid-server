@@ -1234,16 +1234,16 @@ func TestModifyRequestWithStaticData(t *testing.T) {
 			name: "rewarded video drops banner and sets instl",
 			request: &openrtb2.BidRequest{
 				Imp: []openrtb2.Imp{{
+					Rwdd:   1,
 					Video:  &openrtb2.Video{MIMEs: []string{"video/mp4"}},
 					Banner: &openrtb2.Banner{W: ptrutil.ToPtr(int64(320)), H: ptrutil.ToPtr(int64(50))},
-					Ext:    []byte(`{"reward":1}`),
 				}},
 			},
 			expected: &openrtb2.BidRequest{
 				Imp: []openrtb2.Imp{{
+					Rwdd:   1,
 					Instl:  1,
 					Secure: ptrutil.ToPtr(int8(1)),
-					Ext:    []byte(`{"reward":1}`),
 				}},
 			},
 		},
@@ -1251,50 +1251,49 @@ func TestModifyRequestWithStaticData(t *testing.T) {
 			name: "rewarded banner without video keeps banner and sets instl",
 			request: &openrtb2.BidRequest{
 				Imp: []openrtb2.Imp{{
+					Rwdd:   1,
 					Banner: &openrtb2.Banner{W: ptrutil.ToPtr(int64(320)), H: ptrutil.ToPtr(int64(480))},
-					Ext:    []byte(`{"reward":1}`),
 				}},
 			},
 			expected: &openrtb2.BidRequest{
 				Imp: []openrtb2.Imp{{
+					Rwdd:   1,
 					Instl:  1,
 					Banner: &openrtb2.Banner{W: ptrutil.ToPtr(int64(320)), H: ptrutil.ToPtr(int64(480))},
 					Secure: ptrutil.ToPtr(int8(1)),
+				}},
+			},
+		},
+		{
+			name: "rwdd zero does not set instl",
+			request: &openrtb2.BidRequest{
+				Imp: []openrtb2.Imp{{
+					Rwdd:   0,
+					Video:  &openrtb2.Video{},
+					Banner: &openrtb2.Banner{},
+				}},
+			},
+			expected: &openrtb2.BidRequest{
+				Imp: []openrtb2.Imp{{
+					Banner: &openrtb2.Banner{},
+					Secure: ptrutil.ToPtr(int8(1)),
+				}},
+			},
+		},
+		{
+			name: "imp.ext.reward is not used as the rewarded flag",
+			request: &openrtb2.BidRequest{
+				Imp: []openrtb2.Imp{{
+					Video:  &openrtb2.Video{},
+					Banner: &openrtb2.Banner{},
 					Ext:    []byte(`{"reward":1}`),
 				}},
 			},
-		},
-		{
-			name: "reward zero does not set instl",
-			request: &openrtb2.BidRequest{
-				Imp: []openrtb2.Imp{{
-					Video:  &openrtb2.Video{},
-					Banner: &openrtb2.Banner{},
-					Ext:    []byte(`{"reward":0}`),
-				}},
-			},
 			expected: &openrtb2.BidRequest{
 				Imp: []openrtb2.Imp{{
 					Banner: &openrtb2.Banner{},
 					Secure: ptrutil.ToPtr(int8(1)),
-					Ext:    []byte(`{"reward":0}`),
-				}},
-			},
-		},
-		{
-			name: "rwdd without imp.ext.reward is not rewarded",
-			request: &openrtb2.BidRequest{
-				Imp: []openrtb2.Imp{{
-					Rwdd:   1,
-					Video:  &openrtb2.Video{},
-					Banner: &openrtb2.Banner{},
-				}},
-			},
-			expected: &openrtb2.BidRequest{
-				Imp: []openrtb2.Imp{{
-					Rwdd:   1,
-					Banner: &openrtb2.Banner{},
-					Secure: ptrutil.ToPtr(int8(1)),
+					Ext:    []byte(`{"reward":1}`),
 				}},
 			},
 		},
