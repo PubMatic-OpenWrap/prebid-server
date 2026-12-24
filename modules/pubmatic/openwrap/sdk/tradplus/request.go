@@ -69,8 +69,8 @@ func (tp *TradPlus) modifyRequestWithStaticData(request *openrtb2.BidRequest) {
 	}
 
 	if len(request.Imp) > 0 {
-		// Rewarded inventory is signaled on the TradPlus request at imp.ext.reward.
-		if isRewardedInventory(request.Imp[0].Ext) {
+		// Rewarded inventory is signaled on the TradPlus request at imp.rwdd.
+		if request.Imp[0].Rwdd == 1 {
 			request.Imp[0].Instl = 1
 			if request.Imp[0].Video != nil {
 				request.Imp[0].Banner = nil
@@ -89,13 +89,6 @@ func (tp *TradPlus) modifyRequestWithStaticData(request *openrtb2.BidRequest) {
 		// Remove video from request
 		request.Imp[0].Video = nil
 	}
-}
-
-// isRewardedInventory reports whether the TradPlus request marks the impression as rewarded.
-// The flag lives on the outer request at imp.ext.reward, not on imp.rwdd.
-func isRewardedInventory(impExt []byte) bool {
-	reward, err := jsonparser.GetInt(impExt, "reward")
-	return err == nil && reward == 1
 }
 
 func (tp *TradPlus) modifyRequestWithSignalData(request *openrtb2.BidRequest, rctx *models.RequestCtx) {

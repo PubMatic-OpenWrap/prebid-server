@@ -94,6 +94,7 @@ func setAllBidderSChain(requestExt *models.RequestExt, partnerConfigMap map[int]
 const (
 	schainASIAppLovin = "applovin.com"
 	schainASIGoogle   = "google.com"
+	schainASITradPlus = "tradplus.com"
 )
 
 func schainNodeASI(endpoint string) string {
@@ -102,6 +103,8 @@ func schainNodeASI(endpoint string) string {
 		return schainASIAppLovin
 	case models.EndpointGoogleSDK:
 		return schainASIGoogle
+	case models.EndpointTradPlus:
+		return schainASITradPlus
 	default:
 		return ""
 	}

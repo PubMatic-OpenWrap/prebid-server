@@ -428,6 +428,14 @@ func TestRemoveSchainNode(t *testing.T) {
 			},
 		},
 		{
+			name: "endpoint_tradplus_removes_tradplus_only",
+			args: args{
+				endpoint: models.EndpointTradPlus,
+				src:      &openrtb2.Source{SChain: &openrtb2.SupplyChain{Complete: 1, Nodes: []openrtb2.SupplyChainNode{{ASI: "tradplus.com", SID: "t1"}, {ASI: "example.com", SID: "s1"}}}},
+			},
+			want: want{removed: true, src: &openrtb2.Source{SChain: &openrtb2.SupplyChain{Complete: 1, Nodes: []openrtb2.SupplyChainNode{{ASI: "example.com", SID: "s1"}}}}},
+		},
+		{
 			name: "endpoint_other_does_not_remove",
 			args: args{
 				endpoint: models.EndpointV25,
