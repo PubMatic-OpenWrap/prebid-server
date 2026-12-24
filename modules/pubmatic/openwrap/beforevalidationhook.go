@@ -599,7 +599,7 @@ func (m OpenWrap) handleBeforeValidationHook(
 			if alias, ok := partnerConfig[models.IsAlias]; ok && alias == "1" {
 				if prebidPartnerName, ok := partnerConfig[models.PREBID_PARTNER_NAME]; ok {
 					coreBidder := adapters.ResolveOWBidder(prebidPartnerName)
-					if bidderCode != coreBidder && coreBidder != string(openrtb_ext.BidderTeqBlaze) {
+					if bidderCode != coreBidder {
 						rCtx.Aliases[bidderCode] = coreBidder
 						isAlias = true
 					}
