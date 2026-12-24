@@ -16,7 +16,6 @@ import (
 func init() {
 	InitBidders("../../../../static/bidder-params")
 	_ = openrtb_ext.SetAliasBidderName("gravite", openrtb_ext.BidderTeqBlaze)
-	_ = openrtb_ext.SetAliasBidderName("pinkLion", openrtb_ext.BidderTeqBlaze)
 }
 
 func AssertJSON(t *testing.T, expectedJSON, actualJSON json.RawMessage, msgAndArgs ...interface{}) bool {
