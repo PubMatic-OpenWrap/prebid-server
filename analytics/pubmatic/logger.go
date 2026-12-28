@@ -119,6 +119,7 @@ func GetLogAuctionObjectAsURL(ao analytics.AuctionObject, rCtx *models.RequestCt
 			Adunit:            impCtx.AdUnitName,
 			PartnerData:       partnerData,
 			RewardedInventory: int(reward),
+			AdPlacementType:   getAdPlacementType(impCtx),
 			AdPodSlot:         getAdPodSlot(impCtx.AdpodConfig),
 			DisplayManager:    impCtx.DisplayManager,
 			DisplayManagerVer: impCtx.DisplayManagerVer,
@@ -652,4 +653,10 @@ func computeBidPriceForBidsRejectedBeforeSettingOCPM(rCtx *models.RequestCtx, bi
 		price = GetBidPriceAfterCurrencyConversion(price, ao.RequestWrapper.Cur, bidExt.OriginalBidCur, rCtx.CurrencyConversion)
 	}
 	return price
+}
+
+// getAdPlacementType derives the slot placement id from the impression context.
+// First match wins. Zero means apt should be omitted.
+func getAdPlacementType(impCtx models.ImpCtx) int {
+	return models.GetAdPlacementType(impCtx)
 }

@@ -755,6 +755,44 @@ func TestConstructTrackerURL(t *testing.T) {
 			want: "//t.pubmatic.com/wt?adv=fb.com&af=banner&aps=0&au=adunit&bc=AppNexus1&bidid=6521&cds=traffic=media;age=23&di=420&dur=10&eg=4.3&en=2.5&fmv=test version&frv=2&fskp=0&fsrc=1&ft=1&fv=4.4&iid=98765&kgpv=adunit@300x250&orig=www.publisher.com&origbidid=6521&pb=2.50&pdvid=1&pid=123&plt=1&pn=AppNexus&psz=300x250&pubid=12345&purl=www.abc.com&rwrd=1&sl=1&slot=1234_1234&ss=1&tgid=1&tst=0",
 		},
 		{
+			name: "ad_placement_type_in_tracker",
+			args: args{
+				rctx: models.RequestCtx{
+					TrackerEndpoint: "//t.pubmatic.com/wt",
+					Platform:        models.PLATFORM_APP,
+				},
+				tracker: models.Tracker{
+					PubID:             12345,
+					PageURL:           "www.abc.com",
+					IID:               "98765",
+					ProfileID:         "123",
+					VersionID:         "1",
+					SlotID:            "1234_1234",
+					Adunit:            "adunit",
+					Platform:          1,
+					Origin:            "www.publisher.com",
+					TestGroup:         1,
+					RewardedInventory: 1,
+					AdPlacementType:   models.AdPlacementRewarded,
+					PartnerInfo: models.Partner{
+						PartnerID:  "AppNexus",
+						BidderCode: "AppNexus1",
+						BidID:      "6521",
+						OrigBidID:  "6521",
+						GrossECPM:  4.3,
+						NetECPM:    2.5,
+						KGPV:       "adunit@300x250",
+						Adformat:   models.Banner,
+						AdSize:     "300x250",
+						ServerSide: 1,
+						Advertiser: "fb.com",
+						DealID:     "420",
+					},
+				},
+			},
+			want: "//t.pubmatic.com/wt?adv=fb.com&af=banner&aps=0&apt=4&au=adunit&bc=AppNexus1&bidid=6521&di=420&eg=4.3&en=2.5&ft=0&iid=98765&kgpv=adunit@300x250&orig=www.publisher.com&origbidid=6521&pdvid=1&pid=123&plt=1&pn=AppNexus&psz=300x250&pubid=12345&purl=www.abc.com&rwrd=1&sl=1&slot=1234_1234&ss=1&tgid=1&tst=0",
+		},
+		{
 			name: "all_floors_details_in_tracker",
 			args: args{
 				rctx: models.RequestCtx{
@@ -1373,4 +1411,36 @@ func TestCreateTrackers(t *testing.T) {
 			assert.Equal(t, tt.want, got)
 		})
 	}
+}
+
+func TestCreateTrackersSetsAdPlacementType(t *testing.T) {
+	testRctx := rctx
+	imp := rctx.ImpBidCtx["impID-1"]
+	imp.IsBanner = true
+	testRctx.ImpBidCtx = map[string]models.ImpCtx{"impID-1": imp}
+
+	bidResponse := &openrtb2.BidResponse{
+		SeatBid: []openrtb2.SeatBid{{
+			Bid: []openrtb2.Bid{{
+				ID:      "bidID-1",
+				ImpID:   "impID-1",
+				Price:   8.7,
+				W:       250,
+				H:       300,
+				ADomain: []string{"domain.com"},
+				DealID:  "deal-id-1",
+				Ext:     json.RawMessage(`{"prebid":{"meta":{"networkId":123456}}}`),
+			}},
+			Seat: "pubmatic",
+		}},
+		Cur: models.USD,
+	}
+
+	got := createTrackers(testRctx, map[string]models.OWTracker{}, bidResponse, map[string]pubmaticMarketplaceMeta{}, &config.Account{})
+	tracker, ok := got["bidID-1"]
+	if !ok {
+		t.Fatal("tracker was not created")
+	}
+	assert.Equal(t, models.AdPlacementBanner, tracker.Tracker.AdPlacementType)
+	assert.Contains(t, tracker.TrackerURL, models.TRKAdPlacementType+"="+strconv.Itoa(models.AdPlacementBanner))
 }
