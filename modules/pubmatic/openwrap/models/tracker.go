@@ -24,8 +24,10 @@ type Tracker struct {
 	Adunit            string
 	PartnerInfo       Partner
 	RewardedInventory int
-	SURL              string // contains either req.site.domain or req.app.bundle value
-	Platform          int
+	// AdPlacementType is the wrapper_ad_unit_format id. Omitted from the tracker URL when 0.
+	AdPlacementType int    `json:",omitempty"`
+	SURL            string // contains either req.site.domain or req.app.bundle value
+	Platform        int
 	// SSAI identifies the name of the SSAI vendor
 	// Applicable only in case of incase of video/json endpoint.
 	SSAI              string

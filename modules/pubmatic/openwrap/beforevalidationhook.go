@@ -454,6 +454,12 @@ func (m OpenWrap) handleBeforeValidationHook(
 				AdUnitName:        adUnitName,
 				SlotName:          slotName,
 				IsRewardInventory: reward,
+				Instl:             imp.Instl,
+				IsAppOpenAd:       impExt.IsAppOpenAd,
+				IsBanner:          imp.Banner != nil,
+				Banner:            ortb.DeepCopyImpBanner(imp.Banner),
+				Video:             imp.Video,
+				Native:            imp.Native,
 			}
 			continue
 		}

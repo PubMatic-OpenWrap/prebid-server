@@ -16,6 +16,7 @@ const (
 	TRKSlotID                 = "slot"
 	TRKAdunit                 = "au"
 	TRKRewardedInventory      = "rwrd"
+	TRKAdPlacementType        = "apt"
 	TRKPartnerID              = "pn"
 	TRKBidderCode             = "bc"
 	TRKKGPV                   = "kgpv"

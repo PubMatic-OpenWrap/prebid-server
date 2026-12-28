@@ -170,6 +170,7 @@ func createTrackers(rctx models.RequestCtx, trackers map[string]models.OWTracker
 				}
 				tracker.DisplayManager = impCtx.DisplayManager
 				tracker.DisplayManagerVer = impCtx.DisplayManagerVer
+				tracker.AdPlacementType = models.GetAdPlacementType(impCtx)
 			}
 
 			if seatBid.Seat == "pubmatic" {
@@ -270,6 +271,9 @@ func constructTrackerURL(rctx models.RequestCtx, tracker models.Tracker) string 
 	v.Set(models.TRKAdunit, tracker.Adunit)
 	if tracker.RewardedInventory == 1 {
 		v.Set(models.TRKRewardedInventory, strconv.Itoa(tracker.RewardedInventory))
+	}
+	if tracker.AdPlacementType != 0 {
+		v.Set(models.TRKAdPlacementType, strconv.Itoa(tracker.AdPlacementType))
 	}
 	v.Set(models.TRKPlatform, strconv.Itoa(tracker.Platform))
 	if tracker.TestGroup != 0 {

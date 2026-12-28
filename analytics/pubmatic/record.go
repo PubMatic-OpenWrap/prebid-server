@@ -108,6 +108,7 @@ type SlotRecord struct {
 	AdPodSlot         *AdPodSlot      `json:"aps,omitempty"`
 	PartnerData       []PartnerRecord `json:"ps"`
 	RewardedInventory int             `json:"rwrd,omitempty"` // Indicates if the ad slot was enabled (rwrd=1) for rewarded or disabled (rwrd=0)
+	AdPlacementType   int             `json:"apt,omitempty"`  // wrapper_ad_unit_format id; omitted when 0
 	DisplayManager    string          `json:"dm,omitempty"`
 	DisplayManagerVer string          `json:"dmv,omitempty"`
 }

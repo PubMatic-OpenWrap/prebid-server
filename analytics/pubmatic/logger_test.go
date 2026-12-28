@@ -6030,7 +6030,7 @@ func TestSlotRecordsInGetLogAuctionObjectAsURL(t *testing.T) {
 				forRespExt: true,
 			},
 			want: want{
-				logger: ow.cfg.Endpoint + `?json={"pubid":5890,"pid":"0","pdvid":"0","sl":1,"s":[{"sid":"sid","sn":"imp_1_tagid_1","sz":["0x0v","100x200"],"au":"tagid_1","ps":[],"rwrd":1},{"sid":"sid","sn":"imp_2_tagid_2","au":"tagid_2","ps":[]}],"dvc":{},"ft":0,"it":"sdk"}&pubid=5890`,
+				logger: ow.cfg.Endpoint + `?json={"pubid":5890,"pid":"0","pdvid":"0","sl":1,"s":[{"sid":"sid","sn":"imp_1_tagid_1","sz":["0x0v","100x200"],"au":"tagid_1","ps":[],"rwrd":1,"apt":4},{"sid":"sid","sn":"imp_2_tagid_2","au":"tagid_2","ps":[]}],"dvc":{},"ft":0,"it":"sdk"}&pubid=5890`,
 				header: http.Header{
 					models.USER_AGENT_HEADER: []string{""},
 					models.IP_HEADER:         []string{""},
@@ -6091,7 +6091,7 @@ func TestSlotRecordsInGetLogAuctionObjectAsURL(t *testing.T) {
 			want: want{
 				logger: ow.cfg.Endpoint + `?json={"pubid":5890,"pid":"0","pdvid":"0","sl":1,"s":[{"sid":"sid","sn":"imp_1_tagid_1","sz":["0x0v","100x200"],"au":"tagid_1",` +
 					`"ps":[{"pn":"pubmatic","bc":"pubmatic","kgpv":"","kgpsv":"","psz":"0x0","af":"","eg":0,"en":0,"l1":0,"l2":0,"t":0,"wb":0,"bidid":"bid-id-1",` +
-					`"origbidid":"bid-id-1","di":"-1","dc":"","db":0,"ss":1,"mi":0,"ocpm":0,"ocry":"USD"}],"rwrd":1},{"sid":"sid","sn":"imp_2_tagid_2","au":"tagid_2","ps":[]}],"dvc":{},"ft":0,"it":"sdk"}&pubid=5890`,
+					`"origbidid":"bid-id-1","di":"-1","dc":"","db":0,"ss":1,"mi":0,"ocpm":0,"ocry":"USD"}],"rwrd":1,"apt":4},{"sid":"sid","sn":"imp_2_tagid_2","au":"tagid_2","ps":[]}],"dvc":{},"ft":0,"it":"sdk"}&pubid=5890`,
 				header: http.Header{
 					models.USER_AGENT_HEADER: []string{""},
 					models.IP_HEADER:         []string{""},
@@ -6500,4 +6500,78 @@ func TestGetLogAuctionObjectAsURLForVastUnwrap(t *testing.T) {
 			assert.Equal(t, tt.want.header, header, tt.name)
 		})
 	}
+}
+
+func TestGetAdPlacementType(t *testing.T) {
+	one := int8(1)
+	zero := int8(0)
+	w300, h250 := int64(300), int64(250)
+	w320, h50 := int64(320), int64(50)
+
+	banner := func(w, h int64) *openrtb2.Banner {
+		return &openrtb2.Banner{W: &w, H: &h}
+	}
+	video := func(w, h int64) *openrtb2.Video {
+		return &openrtb2.Video{W: &w, H: &h}
+	}
+
+	tests := []struct {
+		name   string
+		impCtx models.ImpCtx
+		want   int
+	}{
+		{name: "empty context omits apt", impCtx: models.ImpCtx{}, want: 0},
+		{name: "app open ad", impCtx: models.ImpCtx{IsAppOpenAd: one}, want: models.AdPlacementAppOpenAds},
+		{name: "rewarded", impCtx: models.ImpCtx{IsRewardInventory: &one}, want: models.AdPlacementRewarded},
+		{name: "interstitial", impCtx: models.ImpCtx{Instl: one, Banner: banner(w320, h50)}, want: models.AdPlacementInterstitial},
+		{name: "native", impCtx: models.ImpCtx{Native: &openrtb2.Native{}}, want: models.AdPlacementNative},
+		{name: "mrec from banner size", impCtx: models.ImpCtx{Banner: banner(w300, h250)}, want: models.AdPlacementMREC},
+		{
+			name: "mrec from banner format",
+			impCtx: models.ImpCtx{Banner: &openrtb2.Banner{
+				W:      &w320,
+				H:      &h50,
+				Format: []openrtb2.Format{{W: w300, H: h250}},
+			}},
+			want: models.AdPlacementMREC,
+		},
+		{name: "mrec from video size", impCtx: models.ImpCtx{Video: video(w300, h250)}, want: models.AdPlacementMREC},
+		{name: "banner", impCtx: models.ImpCtx{Banner: banner(w320, h50)}, want: models.AdPlacementBanner},
+		{name: "banner flag without banner object", impCtx: models.ImpCtx{IsBanner: true}, want: models.AdPlacementBanner},
+		{name: "video that is not 300x250 omits apt", impCtx: models.ImpCtx{Video: video(640, 480)}, want: 0},
+		{name: "reward zero is not rewarded", impCtx: models.ImpCtx{IsRewardInventory: &zero, Banner: banner(w320, h50)}, want: models.AdPlacementBanner},
+		{name: "app open zero falls through", impCtx: models.ImpCtx{IsAppOpenAd: zero, Instl: one}, want: models.AdPlacementInterstitial},
+		{name: "app open beats interstitial", impCtx: models.ImpCtx{IsAppOpenAd: one, Instl: one}, want: models.AdPlacementAppOpenAds},
+		{name: "app open beats rewarded", impCtx: models.ImpCtx{IsAppOpenAd: one, IsRewardInventory: &one}, want: models.AdPlacementAppOpenAds},
+		{name: "rewarded beats interstitial", impCtx: models.ImpCtx{IsRewardInventory: &one, Instl: one, Banner: banner(w300, h250)}, want: models.AdPlacementRewarded},
+		{name: "interstitial beats mrec size", impCtx: models.ImpCtx{Instl: one, Banner: banner(w300, h250)}, want: models.AdPlacementInterstitial},
+		{name: "interstitial beats native", impCtx: models.ImpCtx{Instl: one, Native: &openrtb2.Native{}}, want: models.AdPlacementInterstitial},
+		{name: "native beats mrec banner", impCtx: models.ImpCtx{Native: &openrtb2.Native{}, Banner: banner(w300, h250)}, want: models.AdPlacementNative},
+		{name: "instl zero with 300x250 is mrec", impCtx: models.ImpCtx{Instl: zero, Banner: banner(w300, h250)}, want: models.AdPlacementMREC},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, getAdPlacementType(tt.impCtx))
+		})
+	}
+}
+
+func TestGetAdPlacementTypeMultiImp(t *testing.T) {
+	one := int8(1)
+	w300, h250 := int64(300), int64(250)
+	w320, h50 := int64(320), int64(50)
+	imps := []models.ImpCtx{
+		{IsRewardInventory: &one, Instl: one},
+		{Banner: &openrtb2.Banner{W: &w300, H: &h250}},
+		{Banner: &openrtb2.Banner{W: &w320, H: &h50}},
+		{Native: &openrtb2.Native{}},
+	}
+	want := []int{models.AdPlacementRewarded, models.AdPlacementMREC, models.AdPlacementBanner, models.AdPlacementNative}
+
+	got := make([]int, len(imps))
+	for i, imp := range imps {
+		got[i] = getAdPlacementType(imp)
+	}
+	assert.Equal(t, want, got)
 }

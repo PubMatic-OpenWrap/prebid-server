@@ -6,6 +6,7 @@ import (
 
 	"github.com/prebid/openrtb/v20/openrtb2"
 	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/models"
+	"github.com/prebid/prebid-server/v4/modules/pubmatic/openwrap/ortb"
 )
 
 func getIncomingSlots(imp openrtb2.Imp, videoAdUnitCtx models.AdUnitCtx) []string {
@@ -59,6 +60,12 @@ func getDefaultImpBidCtx(request openrtb2.BidRequest) map[string]models.ImpCtx {
 			AdUnitName:        getAdunitName(imp.TagID, impExt),
 			SlotName:          getSlotName(imp.TagID, impExt),
 			IsRewardInventory: impExt.Reward,
+			Instl:             imp.Instl,
+			IsAppOpenAd:       impExt.IsAppOpenAd,
+			IsBanner:          imp.Banner != nil,
+			Banner:            ortb.DeepCopyImpBanner(imp.Banner),
+			Video:             imp.Video,
+			Native:            imp.Native,
 		}
 	}
 	return impBidCtx
