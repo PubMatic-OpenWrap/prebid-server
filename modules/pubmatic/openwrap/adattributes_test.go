@@ -442,9 +442,9 @@ func TestDetermineAdFormatForVideo(t *testing.T) {
 		{
 			name: "interstitial_video_with_banner_present",
 			impCtx: models.ImpCtx{
-				Instl:  1,
-				Video:  &openrtb2.Video{},
-				Banner: &openrtb2.Banner{W: ptrutil.ToPtr(int64(320)), H: ptrutil.ToPtr(int64(50))},
+				Instl:    1,
+				Video:    &openrtb2.Video{},
+				IsBanner: true,
 			},
 			expected: AdFormatInterstitialVideo,
 		},
@@ -459,9 +459,10 @@ func TestDetermineAdFormatForVideo(t *testing.T) {
 		{
 			name: "MREC_video_with_MREC_banner_but_non_MREC_video_size",
 			impCtx: models.ImpCtx{
-				Instl:  0,
-				Video:  &openrtb2.Video{W: ptrutil.ToPtr(int64(320)), H: ptrutil.ToPtr(int64(50))},
-				Banner: &openrtb2.Banner{W: ptrutil.ToPtr(int64(300)), H: ptrutil.ToPtr(int64(250))},
+				Instl:        0,
+				Video:        &openrtb2.Video{W: ptrutil.ToPtr(int64(320)), H: ptrutil.ToPtr(int64(50))},
+				IsBanner:     true,
+				IsMRECBanner: true,
 			},
 			expected: "",
 		},
@@ -476,9 +477,10 @@ func TestDetermineAdFormatForVideo(t *testing.T) {
 		{
 			name: "MREC_video_with_banner_disabled",
 			impCtx: models.ImpCtx{
-				Instl:  0,
-				Video:  &openrtb2.Video{W: ptrutil.ToPtr(int64(300)), H: ptrutil.ToPtr(int64(250))},
-				Banner: &openrtb2.Banner{W: ptrutil.ToPtr(int64(300)), H: ptrutil.ToPtr(int64(250))},
+				Instl:        0,
+				Video:        &openrtb2.Video{W: ptrutil.ToPtr(int64(300)), H: ptrutil.ToPtr(int64(250))},
+				IsBanner:     true,
+				IsMRECBanner: true,
 				BannerAdUnitCtx: models.AdUnitCtx{
 					AppliedSlotAdUnitConfig: &adunitconfig.AdConfig{
 						Banner: &adunitconfig.Banner{Enabled: ptrutil.ToPtr(false)},
@@ -532,33 +534,34 @@ func TestDetermineAdFormatForBanner(t *testing.T) {
 		{
 			name: "interstitial_display",
 			impCtx: models.ImpCtx{
-				Instl:  1,
-				Banner: &openrtb2.Banner{W: ptrutil.ToPtr(int64(320)), H: ptrutil.ToPtr(int64(50))},
+				Instl:    1,
+				IsBanner: true,
 			},
 			expected: AdFormatInterstitialDisplay,
 		},
 		{
 			name: "interstitial_display_with_video_present",
 			impCtx: models.ImpCtx{
-				Instl:  1,
-				Video:  &openrtb2.Video{},
-				Banner: &openrtb2.Banner{W: ptrutil.ToPtr(int64(320)), H: ptrutil.ToPtr(int64(50))},
+				Instl:    1,
+				Video:    &openrtb2.Video{},
+				IsBanner: true,
 			},
 			expected: AdFormatInterstitialDisplay,
 		},
 		{
 			name: "MREC_display",
 			impCtx: models.ImpCtx{
-				Instl:  0,
-				Banner: &openrtb2.Banner{W: ptrutil.ToPtr(int64(300)), H: ptrutil.ToPtr(int64(250))},
+				Instl:        0,
+				IsBanner:     true,
+				IsMRECBanner: true,
 			},
 			expected: AdFormatMRECDisplay,
 		},
 		{
 			name: "banner_display",
 			impCtx: models.ImpCtx{
-				Instl:  0,
-				Banner: &openrtb2.Banner{W: ptrutil.ToPtr(int64(320)), H: ptrutil.ToPtr(int64(50))},
+				Instl:    0,
+				IsBanner: true,
 			},
 			expected: AdFormatBannerDisplay,
 		},
@@ -573,8 +576,8 @@ func TestDetermineAdFormatForBanner(t *testing.T) {
 		{
 			name: "banner_disabled_by_ad_unit_config",
 			impCtx: models.ImpCtx{
-				Instl:  1,
-				Banner: &openrtb2.Banner{W: ptrutil.ToPtr(int64(320)), H: ptrutil.ToPtr(int64(50))},
+				Instl:    1,
+				IsBanner: true,
 				BannerAdUnitCtx: models.AdUnitCtx{
 					AppliedSlotAdUnitConfig: &adunitconfig.AdConfig{
 						Banner: &adunitconfig.Banner{Enabled: ptrutil.ToPtr(false)},
@@ -586,9 +589,10 @@ func TestDetermineAdFormatForBanner(t *testing.T) {
 		{
 			name: "MREC_display_when_video_disabled",
 			impCtx: models.ImpCtx{
-				Instl:  0,
-				Video:  &openrtb2.Video{},
-				Banner: &openrtb2.Banner{W: ptrutil.ToPtr(int64(300)), H: ptrutil.ToPtr(int64(250))},
+				Instl:        0,
+				Video:        &openrtb2.Video{},
+				IsBanner:     true,
+				IsMRECBanner: true,
 				VideoAdUnitCtx: models.AdUnitCtx{
 					AppliedSlotAdUnitConfig: &adunitconfig.AdConfig{
 						Video: &adunitconfig.Video{Enabled: ptrutil.ToPtr(false)},
@@ -840,7 +844,8 @@ func TestApplyOWSDKFormatLevelAdAttributes(t *testing.T) {
 				DisplayManagerVer: "5.2.0",
 				Instl:             1,
 				Video:             &openrtb2.Video{MinDuration: 10, MaxDuration: 10},
-				Banner:            &openrtb2.Banner{W: ptrutil.ToPtr(int64(300)), H: ptrutil.ToPtr(int64(250))},
+				IsBanner:          true,
+				IsMRECBanner:      true,
 			},
 			banner: formatExtExpect{inject: true, adAttrs: adAttrInterstitialDisplay},
 			video:  formatExtExpect{inject: true, adAttrs: adAttrInterstitialVideo},
@@ -858,7 +863,8 @@ func TestApplyOWSDKFormatLevelAdAttributes(t *testing.T) {
 				DisplayManagerVer: "5.1.0",
 				Instl:             1,
 				Video:             &openrtb2.Video{MinDuration: 10, MaxDuration: 10},
-				Banner:            &openrtb2.Banner{W: ptrutil.ToPtr(int64(300)), H: ptrutil.ToPtr(int64(250))},
+				IsBanner:          true,
+				IsMRECBanner:      true,
 			},
 			banner: formatExtExpect{inject: true, adAttrs: adAttrInterstitialDisplay},
 			video:  formatExtExpect{inject: true, adAttrs: adAttrInterstitialVideo},
@@ -876,7 +882,8 @@ func TestApplyOWSDKFormatLevelAdAttributes(t *testing.T) {
 				DisplayManagerVer: "4.9.0",
 				Instl:             0,
 				Video:             &openrtb2.Video{W: ptrutil.ToPtr(int64(300)), H: ptrutil.ToPtr(int64(250)), MinDuration: 10, MaxDuration: 10},
-				Banner:            &openrtb2.Banner{W: ptrutil.ToPtr(int64(300)), H: ptrutil.ToPtr(int64(250))},
+				IsBanner:          true,
+				IsMRECBanner:      true,
 			},
 			banner: formatExtExpect{inject: true, adAttrs: adAttrMRECDisplayIOS49},
 			video:  formatExtExpect{inject: true, adAttrs: adAttrMRECDisplayIOS49},
@@ -908,7 +915,8 @@ func TestApplyOWSDKFormatLevelAdAttributes(t *testing.T) {
 				DisplayManagerVer: "5.3.1",
 				Instl:             1,
 				Video:             &openrtb2.Video{MinDuration: 10, MaxDuration: 10},
-				Banner:            &openrtb2.Banner{W: ptrutil.ToPtr(int64(300)), H: ptrutil.ToPtr(int64(250))},
+				IsBanner:          true,
+				IsMRECBanner:      true,
 			},
 		},
 		{
@@ -936,7 +944,7 @@ func TestApplyOWSDKFormatLevelAdAttributes(t *testing.T) {
 			impCtx: models.ImpCtx{
 				DisplayManagerVer: "5.2.0",
 				Instl:             1,
-				Banner:            &openrtb2.Banner{W: ptrutil.ToPtr(int64(320)), H: ptrutil.ToPtr(int64(50))},
+				IsBanner:          true,
 			},
 		},
 		{
@@ -964,7 +972,7 @@ func TestApplyOWSDKFormatLevelAdAttributes(t *testing.T) {
 			impCtx: models.ImpCtx{
 				DisplayManagerVer: "5.2.0",
 				Instl:             1,
-				Banner:            &openrtb2.Banner{W: ptrutil.ToPtr(int64(320)), H: ptrutil.ToPtr(int64(50))},
+				IsBanner:          true,
 			},
 			banner: formatExtExpect{inject: true, adAttrs: adAttrInterstitialDisplay},
 		},
@@ -979,7 +987,8 @@ func TestApplyOWSDKFormatLevelAdAttributes(t *testing.T) {
 			impCtx: models.ImpCtx{
 				DisplayManagerVer: "5.2.0",
 				Instl:             0,
-				Banner:            &openrtb2.Banner{W: ptrutil.ToPtr(int64(300)), H: ptrutil.ToPtr(int64(250))},
+				IsBanner:          true,
+				IsMRECBanner:      true,
 			},
 			banner: formatExtExpect{inject: true, adAttrs: adAttrInterstitialDisplay},
 		},
@@ -994,7 +1003,7 @@ func TestApplyOWSDKFormatLevelAdAttributes(t *testing.T) {
 			impCtx: models.ImpCtx{
 				DisplayManagerVer: "5.2.0",
 				Instl:             0,
-				Banner:            &openrtb2.Banner{W: ptrutil.ToPtr(int64(320)), H: ptrutil.ToPtr(int64(50))},
+				IsBanner:          true,
 			},
 			banner: formatExtExpect{inject: true, adAttrs: adAttrBannerLeaderboard},
 		},
@@ -1011,7 +1020,7 @@ func TestApplyOWSDKFormatLevelAdAttributes(t *testing.T) {
 				DisplayManagerVer: "5.2.0",
 				Instl:             1,
 				Video:             &openrtb2.Video{MinDuration: 10, MaxDuration: 10},
-				Banner:            &openrtb2.Banner{W: ptrutil.ToPtr(int64(320)), H: ptrutil.ToPtr(int64(50))},
+				IsBanner:          true,
 				VideoAdUnitCtx: models.AdUnitCtx{
 					AppliedSlotAdUnitConfig: &adunitconfig.AdConfig{
 						Video: &adunitconfig.Video{Enabled: ptrutil.ToPtr(false)},
@@ -1033,7 +1042,7 @@ func TestApplyOWSDKFormatLevelAdAttributes(t *testing.T) {
 				DisplayManagerVer: "5.2.0",
 				Instl:             1,
 				Video:             &openrtb2.Video{MinDuration: 10, MaxDuration: 10},
-				Banner:            &openrtb2.Banner{W: ptrutil.ToPtr(int64(320)), H: ptrutil.ToPtr(int64(50))},
+				IsBanner:          true,
 				BannerAdUnitCtx: models.AdUnitCtx{
 					AppliedSlotAdUnitConfig: &adunitconfig.AdConfig{
 						Banner: &adunitconfig.Banner{Enabled: ptrutil.ToPtr(false)},
@@ -1063,7 +1072,7 @@ func TestApplyOWSDKFormatLevelAdAttributes(t *testing.T) {
 				DisplayManagerVer: "5.2.0",
 				Instl:             1,
 				Video:             &openrtb2.Video{MinDuration: 10, MaxDuration: 10},
-				Banner:            &openrtb2.Banner{W: ptrutil.ToPtr(int64(320)), H: ptrutil.ToPtr(int64(50))},
+				IsBanner:          true,
 			},
 			banner: formatExtExpect{inject: true, adAttrs: adAttrInterstitialDisplay, keepPrebid: true},
 			video:  formatExtExpect{inject: true, adAttrs: adAttrInterstitialVideo, keepPrebid: true},

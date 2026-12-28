@@ -80,6 +80,12 @@ type RequestCtx struct {
 
 	AdUnitConfig *adunitconfig.AdUnitConfig
 
+	// PartnerSlotMeta is before-validation scratch for multi-imp requests: lazily
+	// caches per-partner slotMap/slotMappingInfo across the imp×partner loop.
+	// Left nil for single-imp (one Prepare* per partner). Cleared before RequestCtx
+	// is persisted so response/analytics do not retain partner slot maps.
+	PartnerSlotMeta map[int]PartnerSlotMeta
+
 	Source, Origin string
 
 	SendAllBids bool
@@ -202,6 +208,8 @@ type DeviceCtx struct {
 	Country            string
 	IP                 string
 	DerivedCountryCode string
+	// DerivedAlpha3CountryCode is the ISO-3166-1 alpha-3 country from the same geo lookup as DerivedCountryCode.
+	DerivedAlpha3CountryCode string
 }
 
 type ImpCtx struct {
@@ -221,18 +229,20 @@ type ImpCtx struct {
 	IsCTAOverlayRequest bool
 	IsAppOpenAd         int8
 	IsBanner            bool
-	Banner              *openrtb2.Banner
-	Video               *openrtb2.Video
-	Native              *openrtb2.Native
-	IncomingSlots       []string
-	Type                string // banner, video, native, etc
-	Bidders             map[string]PartnerData
-	NonMapped           map[string]struct{}
-	NewExt              json.RawMessage
-	BidCtx              map[string]BidCtx
-	BannerAdUnitCtx     AdUnitCtx
-	VideoAdUnitCtx      AdUnitCtx
-	NativeAdUnitCtx     AdUnitCtx
+	// IsMRECBanner is true when original imp.banner W and H are both set and exactly 300×250.
+	// Used by DetermineAdFormatForBanner instead of retaining a full Banner pointer.
+	IsMRECBanner    bool
+	Video           *openrtb2.Video
+	Native          *openrtb2.Native
+	IncomingSlots   []string
+	Type            string // banner, video, native, etc
+	Bidders         map[string]PartnerData
+	NonMapped       map[string]struct{}
+	NewExt          json.RawMessage
+	BidCtx          map[string]BidCtx
+	BannerAdUnitCtx AdUnitCtx
+	VideoAdUnitCtx  AdUnitCtx
+	NativeAdUnitCtx AdUnitCtx
 	//temp
 	BidderError string
 

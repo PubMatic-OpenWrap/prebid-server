@@ -366,7 +366,7 @@ func TestUpdateBannerObjectWithAdunitConfig(t *testing.T) {
 			if tt.setup != nil {
 				tt.setup()
 			}
-			gotAdUnitCtx := UpdateBannerObjectWithAdunitConfig(tt.args.rCtx, tt.args.imp, tt.args.div)
+			gotAdUnitCtx := UpdateBannerObjectWithAdunitConfig(tt.args.rCtx, tt.args.imp, tt.args.div, nil)
 			assert.Equal(t, tt.wantAdUnitCtx, gotAdUnitCtx)
 		})
 	}
